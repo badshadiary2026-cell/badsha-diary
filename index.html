@@ -3,18 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Offline Character Cutter Engine</title>
+  <meta name="theme-color" content="#0f1115" />
+  <title>Badsha Diary — প্রফেশনাল অফলাইন স্ক্রিপ্ট ও ক্যারেক্টার কাটার</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #121212;
-      --panel: #1e1e1e;
-      --panel-2: #262626;
-      --text: #f1f1f1;
-      --muted: #a6a6a6;
-      --accent: #388e3c;
-      --accent-hover: #43a047;
-      --border: #333333;
-      --warn: #fbc02d;
+      --bg: #0f1115;
+      --panel: #181b20;
+      --panel-2: #20242b;
+      --panel-3: #272c35;
+      --text: #f3f5f8;
+      --muted: #9aa2b1;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --border: #2a2f3a;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
 
     * {
@@ -26,76 +37,346 @@
     body {
       background: var(--bg);
       color: var(--text);
-      font-family: system-ui, -apple-system, "Noto Sans Bengali", sans-serif;
-      padding: 16px;
-      line-height: 1.6;
+      font-family: "Hind Siliguri", "Noto Sans Bengali", system-ui, -apple-system, sans-serif;
+      line-height: 1.65;
+      min-height: 100vh;
     }
 
-    .container {
-      max-width: 960px;
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(15, 17, 21, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
       margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
     }
 
-    h1 {
-      font-size: 1.35rem;
-      margin-bottom: 6px;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
-    .subtitle {
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #10b981, #047857);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
+    }
+
+    .brand-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      line-height: 1.2;
+    }
+
+    .brand-badges {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-top: 2px;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .badge.muted-badge {
+      background: var(--panel-2);
       color: var(--muted);
-      font-size: 0.9rem;
-      margin-bottom: 16px;
+      border-color: var(--border);
     }
 
-    .card {
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Main Workspace Layout */
+    .workspace {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 12px;
+      }
+    }
+
+    /* Panels & Cards */
+    .panel {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: var(--radius-lg);
       padding: 14px;
-      margin-bottom: 14px;
+      box-shadow: var(--shadow);
     }
 
-    label {
-      display: block;
-      font-size: 0.92rem;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: #e0e0e0;
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
     }
 
-    textarea, input[type="text"] {
+    .panel-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .panel-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* Notes Sidebar */
+    .search-sort-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    input[type="text"],
+    select,
+    textarea {
       width: 100%;
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 0.98rem;
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 0.95rem;
       font-family: inherit;
       outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    textarea {
-      min-height: 220px;
-      resize: vertical;
-      line-height: 1.65;
-    }
-
-    textarea:focus, input[type="text"]:focus {
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
       border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+    }
+
+    .notes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 72vh;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .note-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .note-item:hover {
+      border-color: #3d4554;
+      background: var(--panel-3);
+    }
+
+    .note-item.active {
+      border-color: var(--accent);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .note-item-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text);
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .note-item-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .empty-notes {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    /* Right Workspace */
+    .main-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .editor-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .title-input-wrap {
+      flex: 1 1 260px;
     }
 
     .controls-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
       margin-top: 10px;
     }
 
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.08s ease;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button.secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button.secondary:hover {
+      background: var(--panel-3);
+    }
+
+    button.danger {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    button.danger:hover {
+      background: rgba(239, 68, 68, 0.25);
+    }
+
+    textarea.script-box {
+      min-height: 250px;
+      resize: vertical;
+      line-height: 1.75;
+      font-size: 1rem;
+    }
+
+    textarea.output-box {
+      min-height: 220px;
+      resize: vertical;
+      line-height: 1.75;
+      font-size: 0.98rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Word & Audio Counter Bar */
+    .counter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .stat-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: block;
+    }
+
+    .stat-value {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+      display: block;
+    }
+
+    .stat-value.accent-text {
+      color: #34d399;
+    }
+
+    /* Cutter Section */
     .options-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 10px;
       margin-top: 12px;
       padding-top: 12px;
@@ -116,144 +397,309 @@
       accent-color: var(--accent);
     }
 
-    button {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 10px 16px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    button:hover {
-      background: var(--accent-hover);
-    }
-
-    button.secondary {
-      background: #2f2f2f;
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    button.secondary:hover {
-      background: #3a3a3a;
-    }
-
-    .stats {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-size: 0.88rem;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
-
-    .stats strong {
-      color: var(--text);
-    }
-
-    .output-box {
-      min-height: 220px;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
     .detected-tags {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
+      gap: 7px;
+      margin-top: 10px;
     }
 
     .tag-chip {
-      background: #2a2a2a;
-      border: 1px solid #444;
-      color: #ddd;
-      padding: 4px 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 11px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.83rem;
+      font-weight: 600;
       cursor: pointer;
     }
 
     .tag-chip:hover {
       border-color: var(--accent);
-      color: #fff;
+      background: var(--accent-soft);
+      color: #6ee7b7;
+    }
+
+    /* Batch Results Grid */
+    .batch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .batch-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .batch-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .batch-card-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .batch-preview {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+      font-size: 0.82rem;
+      color: #d6dbe3;
+      max-height: 95px;
+      overflow: hidden;
+      white-space: pre-wrap;
     }
 
     .status-msg {
-      margin-top: 8px;
-      font-size: 0.86rem;
+      margin-top: 10px;
+      font-size: 0.88rem;
       color: var(--warn);
+      min-height: 20px;
+    }
+
+    .hidden-input {
+      display: none;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>Character Cutter Engine (Offline)</h1>
-    <p class="subtitle">
-      মূল গল্পের টেক্সট, বিরাম চিহ্ন, স্পেস এবং লাইন অপরিবর্তিত রেখে নির্দিষ্ট ক্যারেক্টারের অংশ আলাদা করুন।
-    </p>
-
-    <div class="card">
-      <label for="storyInput">১. গল্প বা স্ক্রিপ্টের টেক্সট দিন</label>
-      <textarea id="storyInput" placeholder="এখানে গল্প বা ডায়ালগ পেস্ট করুন..."></textarea>
-
-      <div class="controls-row">
-        <button type="button" class="secondary" id="detectCharsBtn">সব ক্যারেক্টার খুঁজুন</button>
-        <button type="button" class="secondary" id="clearStoryBtn">ইনপুট ক্লিয়ার</button>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">ব</div>
+        <div>
+          <div class="brand-title">Badsha Diary</div>
+          <div class="brand-badges">
+            <span class="badge">১০০% অফলাইন</span>
+            <span class="badge muted-badge">স্ক্রিপ্ট ও ক্যারেক্টার কাটার</span>
+            <span class="badge muted-badge" id="saveStatusBadge">অটো-সেভ চালু</span>
+          </div>
+        </div>
       </div>
 
-      <div id="detectedCharsBox" class="detected-tags"></div>
+      <div class="top-actions">
+        <button type="button" id="newNoteBtn">+ নতুন স্ক্রিপ্ট</button>
+        <button type="button" class="secondary" id="importTxtBtn">.txt ইম্পোর্ট</button>
+        <button type="button" class="secondary" id="exportBackupBtn">ব্যাকআপ (.json)</button>
+        <button type="button" class="secondary" id="importBackupBtn">রিস্টোর</button>
+        <input type="file" id="txtFileInput" class="hidden-input" accept=".txt,text/plain" multiple />
+        <input type="file" id="jsonFileInput" class="hidden-input" accept=".json,application/json" />
+      </div>
     </div>
+  </header>
 
-    <div class="card">
-      <label for="charInput">২. যে ক্যারেক্টারের অংশ কাট করতে চান তার নাম লিখুন</label>
-      <input type="text" id="charInput" placeholder="যেমন: ইরা অথবা আম্মু অথবা আমি অথবা কথক" />
-
-      <div class="options-grid">
-        <label class="check-item">
-          <input type="checkbox" id="keepPrefix" checked />
-          <span>ক্যারেক্টারের নাম ও চিহ্নসহ রাখা (যেমন: <code>ইরাঃ ...</code>)</span>
-        </label>
-
-        <label class="check-item">
-          <input type="checkbox" id="includeMultiline" checked />
-          <span>ডায়ালগের পরবর্তী লাইনগুলো (নতুন ক্যারেক্টার না আসা পর্যন্ত) যুক্ত রাখা</span>
-        </label>
-
-        <label class="check-item">
-          <input type="checkbox" id="includeUnmarkedNarrator" />
-          <span><code>কথক</code> সিলেক্ট করলে চিহ্নহীন বর্ণনার লাইনও ধরা</span>
-        </label>
-
-        <label class="check-item">
-          <input type="checkbox" id="removeFromOriginal" />
-          <span>মূল ইনপুট থেকে কাটা অংশ সরিয়ে ফেলা (Cut & Remove)</span>
-        </label>
+  <main class="workspace">
+    <!-- Left Sidebar: Saved Scripts / Notes -->
+    <aside class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">সংরক্ষিত স্ক্রিপ্টসমূহ</div>
+          <div class="panel-sub" id="notesCountLabel">০টি স্ক্রিপ্ট সেভ আছে</div>
+        </div>
       </div>
 
-      <div class="controls-row">
-        <button type="button" id="cutBtn">Cut Character</button>
-        <button type="button" class="secondary" id="copyOutBtn">আউটপুট কপি করুন</button>
-        <button type="button" class="secondary" id="downloadTxtBtn">.txt ডাউনলোড</button>
+      <div class="search-sort-row">
+        <input type="text" id="noteSearchInput" placeholder="স্ক্রিপ্ট বা গল্প খুঁজুন..." />
+        <select id="noteSortSelect" aria-label="সর্ট করুন">
+          <option value="updated_desc">সাম্প্রতিক</option>
+          <option value="updated_asc">পুরনো আগে</option>
+          <option value="title_asc">নাম (ক-ঁ)</option>
+          <option value="words_desc">বেশি শব্দ আগে</option>
+        </select>
       </div>
 
-      <div class="status-msg" id="statusMsg"></div>
-    </div>
+      <div id="notesList" class="notes-list"></div>
+    </aside>
 
-    <div class="card">
-      <label for="outputArea">৩. কাটা অংশের রেজাল্ট (বিরাম চিহ্ন ও ফরম্যাট অক্ষত)</label>
-      <div class="stats" id="statsBar">
-        <span>ম্যাচ হওয়া ব্লক: <strong>0</strong></span>
-        <span>মোট লাইন: <strong>0</strong></span>
+    <!-- Right Main Area: Editor + Word Counter + Character Cutter -->
+    <section class="main-stack">
+      <!-- Script Editor Card -->
+      <div class="panel">
+        <div class="editor-top-bar">
+          <div class="title-input-wrap">
+            <input type="text" id="noteTitleInput" placeholder="স্ক্রিপ্ট বা গল্পের শিরোনাম লিখুন (যেমন: #সিনিয়র_ম্যাম_আপু_যখন_বউ.txt)" />
+          </div>
+          <div class="controls-row" style="margin-top:0;">
+            <button type="button" class="secondary" id="saveNoteBtn">এখনই সেভ</button>
+            <button type="button" class="secondary" id="downloadNoteTxtBtn">.txt ডাউনলোড</button>
+            <button type="button" class="danger" id="deleteNoteBtn">ডিলিট</button>
+          </div>
+        </div>
+
+        <textarea id="storyInput" class="script-box" placeholder="এখানে সম্পূর্ণ গল্প বা স্ক্রিপ্ট পেস্ট করুন অথবা লিখুন..."></textarea>
+
+        <!-- Live Word, Character, Line & Audio Duration Counter -->
+        <div class="counter-grid" id="mainCounterGrid">
+          <div class="stat-card">
+            <span class="stat-label">মোট শব্দ (Words)</span>
+            <span class="stat-value" id="mainWordsStat">০</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">মোট অক্ষর (Characters)</span>
+            <span class="stat-value" id="mainCharsStat">০</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">মোট লাইন (Lines)</span>
+            <span class="stat-value" id="mainLinesStat">০</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">আনুমানিক অডিও সময় (~১২০ শব্দ/মি.)</span>
+            <span class="stat-value accent-text" id="mainAudioStat">০০:০০</span>
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <button type="button" class="secondary" id="detectCharsBtn">সব ক্যারেক্টার খুঁজুন</button>
+          <button type="button" class="secondary" id="batchSplitBtn">সব চরিত্র আলাদা করুন (Batch Split)</button>
+          <button type="button" class="secondary" id="clearStoryBtn">স্ক্রিপ্ট ক্লিয়ার</button>
+        </div>
+
+        <div id="detectedCharsBox" class="detected-tags"></div>
       </div>
-      <textarea id="outputArea" class="output-box" readonly placeholder="Cut Character চাপলে এখানে ফলাফল দেখাবে..."></textarea>
-    </div>
-  </div>
+
+      <!-- Single Character Cutter Card -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">ক্যারেক্টার কাট ইঞ্জিন (Character Cutter)</div>
+            <div class="panel-sub">বিরাম চিহ্ন (`ঃ`, `--`, `---`, `।`, `।।`, প্রশ্নবোধক, ইমোজি) ও ফরম্যাট একদম অপরিবর্তিত থাকবে</div>
+          </div>
+        </div>
+
+        <label for="charInput" style="display:block; font-weight:600; margin-bottom:6px;">
+          যে ক্যারেক্টারের অংশ কাট করতে চান তার নাম লিখুন
+        </label>
+        <input type="text" id="charInput" placeholder="যেমন: ইরা অথবা আম্মু অথবা আমি অথবা কথক" />
+
+        <div class="options-grid">
+          <label class="check-item">
+            <input type="checkbox" id="keepPrefix" checked />
+            <span>ক্যারেক্টারের নাম ও চিহ্নসহ রাখা (যেমন: <code>ইরাঃ ...</code>)</span>
+          </label>
+
+          <label class="check-item">
+            <input type="checkbox" id="includeMultiline" checked />
+            <span>ডায়ালগের পরবর্তী লাইনগুলো (নতুন ক্যারেক্টার না আসা পর্যন্ত) যুক্ত রাখা</span>
+          </label>
+
+          <label class="check-item">
+            <input type="checkbox" id="includeUnmarkedNarrator" />
+            <span><code>কথক</code> সিলেক্ট করলে চিহ্নহীন বর্ণনার লাইনও ধরা</span>
+          </label>
+
+          <label class="check-item">
+            <input type="checkbox" id="removeFromOriginal" />
+            <span>মূল স্ক্রিপ্ট থেকে কাটা অংশ সরিয়ে ফেলা (Cut & Remove)</span>
+          </label>
+        </div>
+
+        <div class="controls-row">
+          <button type="button" id="cutBtn">ক্যারেক্টার কাট করুন</button>
+          <button type="button" class="secondary" id="saveCutAsNoteBtn">নতুন নোট হিসেবে সেভ</button>
+          <button type="button" class="secondary" id="copyOutBtn">আউটপুট কপি করুন</button>
+          <button type="button" class="secondary" id="downloadTxtBtn">.txt ডাউনলোড</button>
+        </div>
+
+        <div class="status-msg" id="statusMsg"></div>
+      </div>
+
+      <!-- Output Result Card -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">কাটা অংশের রেজাল্ট</div>
+            <div class="panel-sub">কাটা ডায়ালগের শব্দ, লাইন ও আনুমানিক ভয়েস-ওভার সময়</div>
+          </div>
+        </div>
+
+        <div class="counter-grid" style="margin-top:0; margin-bottom:12px;">
+          <div class="stat-card">
+            <span class="stat-label">ম্যাচ হওয়া ব্লক</span>
+            <span class="stat-value" id="outBlocksStat">০</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">কাটা অংশের শব্দ</span>
+            <span class="stat-value" id="outWordsStat">০</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">মোট লাইন</span>
+            <span class="stat-value" id="outLinesStat">০</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">আনুমানিক অডিও সময়</span>
+            <span class="stat-value accent-text" id="outAudioStat">০০:০০</span>
+          </div>
+        </div>
+
+        <textarea id="outputArea" class="output-box" readonly placeholder="ক্যারেক্টার কাট করুন চাপলে এখানে ফলাফল দেখাবে..."></textarea>
+
+        <div id="batchResultsContainer" class="batch-grid"></div>
+      </div>
+    </section>
+  </main>
 
   <script>
+    const STORAGE_KEY = "badsha_diary_scripts_v1";
+    const ACTIVE_ID_KEY = "badsha_diary_active_id_v1";
+
+    // Bengali digit formatter
+    function toBengaliDigits(num) {
+      const bnDigits = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+      return String(num).replace(/\d/g, (d) => bnDigits[Number(d)]);
+    }
+
+    // Count words across Bengali, English, and numbers
+    function countWords(text) {
+      if (!text || !text.trim()) return 0;
+      const matches = text.trim().match(/[\u0980-\u09FF0-9০-৯A-Za-z_'-]+/g);
+      return matches ? matches.length : 0;
+    }
+
+    // Estimate voiceover duration at ~120 words per minute (2 words/sec)
+    function formatAudioDuration(wordCount) {
+      if (!wordCount || wordCount <= 0) return "০০:০০";
+      const totalSeconds = Math.round((wordCount / 120) * 60);
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = totalSeconds % 60;
+      const mm = String(mins).padStart(2, "0");
+      const ss = String(secs).padStart(2, "0");
+      return `${toBengaliDigits(mm)}:${toBengaliDigits(ss)}`;
+    }
+
+    function formatDateBn(timestamp) {
+      try {
+        const d = new Date(timestamp || Date.now());
+        return d.toLocaleString("bn-BD", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      } catch {
+        return "";
+      }
+    }
+
+    // =========================================================================
+    // CORE CHARACTER CUTTER ENGINE (PRESERVED & INTEGRATED)
+    // =========================================================================
+
     // Escape regex special characters safely
     function escapeRegex(str) {
       return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -266,9 +712,7 @@
     }
 
     // Match any speaker line at the start of a line: e.g. "আম্মুঃ ...", "ইরা --- ...", "কথক -- ..."
-    // Returns { speaker, separatorAndSpace, dialogue } or null
     function parseSpeakerLine(line) {
-      // Leading horizontal spaces only (preserve \r if present)
       const match = line.match(/^([ \t]*)([^\s:ঃ\-—–\r\n]+(?:\s+[^\s:ঃ\-—–\r\n]+){0,2})([ \t]*(?:[:ঃ]+|[ \t]*[-—–]{2,})[ \t]*)(.*)$/);
       if (!match) return null;
 
@@ -276,7 +720,6 @@
       const sepPart = match[3];
       const rest = match[4];
 
-      // Avoid matching normal sentences where a dash is just mid-sentence without clear speaker label
       if (!speaker || speaker.length > 25) return null;
 
       return {
@@ -297,7 +740,6 @@
         return true;
       }
 
-      // Fallback exact prefix check for edge cases
       const escaped = escapeRegex(cleanTarget);
       const fallbackRegex = new RegExp(`^[ \\t]*${escaped}(?=[ \\t]*(?:[:ঃ]|[-—–]{2,}))`);
       return fallbackRegex.test(line);
@@ -362,7 +804,6 @@
           blockCount++;
           const blockLines = [];
 
-          // First line of this character block
           if (isDirectMatch && !options.keepPrefix) {
             const parsed = parseSpeakerLine(line);
             if (parsed) {
@@ -383,17 +824,14 @@
 
           i++;
 
-          // Capture multi-line continuation until another speaker or part header starts
           if (options.includeMultiline && isDirectMatch) {
             while (i < lines.length) {
               const nextLine = lines[i];
 
-              // Stop if another speaker starts or a part header appears
               if (isPartHeader(nextLine) || parseSpeakerLine(nextLine)) {
                 break;
               }
 
-              // If blank line, look ahead to see if next non-empty line is another speaker
               if (nextLine.trim() === "") {
                 let lookAhead = i + 1;
                 while (lookAhead < lines.length && lines[lookAhead].trim() === "") {
@@ -436,22 +874,231 @@
       };
     }
 
-    // UI Bindings
+    // =========================================================================
+    // NOTES / SCRIPTS STORAGE & UI STATE
+    // =========================================================================
+
+    let notes = [];
+    let activeNoteId = null;
+
+    const noteTitleInput = document.getElementById("noteTitleInput");
     const storyInput = document.getElementById("storyInput");
     const charInput = document.getElementById("charInput");
     const outputArea = document.getElementById("outputArea");
     const statusMsg = document.getElementById("statusMsg");
-    const statsBar = document.getElementById("statsBar");
+    const notesListEl = document.getElementById("notesList");
+    const notesCountLabel = document.getElementById("notesCountLabel");
+    const noteSearchInput = document.getElementById("noteSearchInput");
+    const noteSortSelect = document.getElementById("noteSortSelect");
     const detectedCharsBox = document.getElementById("detectedCharsBox");
+    const batchResultsContainer = document.getElementById("batchResultsContainer");
+    const saveStatusBadge = document.getElementById("saveStatusBadge");
 
-    document.getElementById("cutBtn").addEventListener("click", () => {
-      const options = {
+    function loadNotesFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        notes = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(notes)) notes = [];
+      } catch {
+        notes = [];
+      }
+
+      if (notes.length === 0) {
+        const sampleId = "note_" + Date.now();
+        notes = [
+          {
+            id: sampleId,
+            title: "নমুনা স্ক্রিপ্ট — পর্ব ১.txt",
+            content:
+              "আম্মুঃ এখানে  দাড়িয়ে  আছিস কেন রুমে যা বউমা  অপেক্ষা  করছে ।\n\nকথক -- আমি আম্মুর দিয়ে  চলচল দৃষ্টিতে তাকিয়ে  বললাম৷\n\nআমি -- আম্মু  কেন আমার সাথে  এমনটা করলে?  আমার জীবনটা কেন নষ্ট  করলে৷\n\nইরাঃ তুই  ভাবলি কি করে  আমি তোকে বর হিসেবে  মেনে নিবো?   আমার থেকে  কোনো  কিছু  জিগ্যেস  না করে  তুই  আমার পাশে  বসার কোনো  সাহস  পেলি?",
+            updatedAt: Date.now()
+          }
+        ];
+        activeNoteId = sampleId;
+        persistNotes();
+      } else {
+        const savedActive = localStorage.getItem(ACTIVE_ID_KEY);
+        activeNoteId = notes.some((n) => n.id === savedActive) ? savedActive : notes[0].id;
+      }
+    }
+
+    function persistNotes() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+        if (activeNoteId) {
+          localStorage.setItem(ACTIVE_ID_KEY, activeNoteId);
+        }
+        saveStatusBadge.textContent = "সেভ হয়েছে";
+      } catch {
+        saveStatusBadge.textContent = "স্টোরেজ সীমাবদ্ধ";
+      }
+    }
+
+    function syncActiveNoteFromEditor() {
+      if (!activeNoteId) return;
+      const idx = notes.findIndex((n) => n.id === activeNoteId);
+      if (idx === -1) return;
+
+      const titleVal = noteTitleInput.value.trim() || "নামহীন স্ক্রিপ্ট.txt";
+      notes[idx].title = titleVal;
+      notes[idx].content = storyInput.value;
+      notes[idx].updatedAt = Date.now();
+      persistNotes();
+      renderNotesList();
+    }
+
+    function selectNote(id) {
+      const found = notes.find((n) => n.id === id);
+      if (!found) return;
+      activeNoteId = found.id;
+      localStorage.setItem(ACTIVE_ID_KEY, activeNoteId);
+      noteTitleInput.value = found.title;
+      storyInput.value = found.content;
+      outputArea.value = "";
+      batchResultsContainer.innerHTML = "";
+      detectedCharsBox.innerHTML = "";
+      statusMsg.textContent = `"${found.title}" লোড হয়েছে।`;
+      updateMainCounters();
+      updateOutputCounters(0, "");
+      renderNotesList();
+    }
+
+    function createNewNote(customTitle = "", customContent = "") {
+      const id = "note_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+      const title =
+        customTitle.trim() ||
+        `নতুন স্ক্রিপ্ট ${toBengaliDigits(notes.length + 1)}.txt`;
+      const newNote = {
+        id,
+        title,
+        content: customContent,
+        updatedAt: Date.now()
+      };
+      notes.unshift(newNote);
+      activeNoteId = id;
+      persistNotes();
+      noteTitleInput.value = newNote.title;
+      storyInput.value = newNote.content;
+      updateMainCounters();
+      renderNotesList();
+    }
+
+    function deleteCurrentNote() {
+      if (!activeNoteId) return;
+      const idx = notes.findIndex((n) => n.id === activeNoteId);
+      if (idx === -1) return;
+
+      const removedTitle = notes[idx].title;
+      notes.splice(idx, 1);
+
+      if (notes.length === 0) {
+        createNewNote("নতুন স্ক্রিপ্ট ১.txt", "");
+      } else {
+        activeNoteId = notes[0].id;
+        persistNotes();
+        selectNote(activeNoteId);
+      }
+      statusMsg.textContent = `"${removedTitle}" ডিলিট করা হয়েছে।`;
+    }
+
+    function renderNotesList() {
+      const query = (noteSearchInput.value || "").trim().toLowerCase();
+      const sortMode = noteSortSelect.value;
+
+      let filtered = notes.filter((n) => {
+        if (!query) return true;
+        return (
+          (n.title || "").toLowerCase().includes(query) ||
+          (n.content || "").toLowerCase().includes(query)
+        );
+      });
+
+      filtered.sort((a, b) => {
+        if (sortMode === "updated_asc") return (a.updatedAt || 0) - (b.updatedAt || 0);
+        if (sortMode === "title_asc") return (a.title || "").localeCompare(b.title || "", "bn");
+        if (sortMode === "words_desc") return countWords(b.content) - countWords(a.content);
+        return (b.updatedAt || 0) - (a.updatedAt || 0);
+      });
+
+      notesCountLabel.textContent = `${toBengaliDigits(notes.length)}টি স্ক্রিপ্ট সেভ আছে`;
+
+      if (filtered.length === 0) {
+        notesListEl.innerHTML = `<div class="empty-notes">কোনো স্ক্রিপ্ট পাওয়া যায়নি।</div>`;
+        return;
+      }
+
+      notesListEl.innerHTML = "";
+      filtered.forEach((n) => {
+        const wCount = countWords(n.content);
+        const item = document.createElement("div");
+        item.className = "note-item" + (n.id === activeNoteId ? " active" : "");
+        item.innerHTML = `
+          <div class="note-item-title">${escapeHtml(n.title)}</div>
+          <div class="note-item-meta">
+            <span>${toBengaliDigits(wCount)} শব্দ • ~${formatAudioDuration(wCount)}</span>
+            <span>${formatDateBn(n.updatedAt)}</span>
+          </div>
+        `;
+        item.addEventListener("click", () => selectNote(n.id));
+        notesListEl.appendChild(item);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // =========================================================================
+    // COUNTERS & CUTTER ACTIONS
+    // =========================================================================
+
+    function updateMainCounters() {
+      const text = storyInput.value || "";
+      const words = countWords(text);
+      const chars = text.length;
+      const lines = text ? text.split(/\r?\n/).length : 0;
+
+      document.getElementById("mainWordsStat").textContent = toBengaliDigits(words);
+      document.getElementById("mainCharsStat").textContent = toBengaliDigits(chars);
+      document.getElementById("mainLinesStat").textContent = toBengaliDigits(lines);
+      document.getElementById("mainAudioStat").textContent = formatAudioDuration(words);
+    }
+
+    function updateOutputCounters(blockCount, text) {
+      const words = countWords(text);
+      const lines = text ? text.split(/\r?\n/).length : 0;
+
+      document.getElementById("outBlocksStat").textContent = toBengaliDigits(blockCount);
+      document.getElementById("outWordsStat").textContent = toBengaliDigits(words);
+      document.getElementById("outLinesStat").textContent = toBengaliDigits(lines);
+      document.getElementById("outAudioStat").textContent = formatAudioDuration(words);
+    }
+
+    function getCutterOptions() {
+      return {
         keepPrefix: document.getElementById("keepPrefix").checked,
         includeMultiline: document.getElementById("includeMultiline").checked,
         includeUnmarkedNarrator: document.getElementById("includeUnmarkedNarrator").checked,
         removeFromOriginal: document.getElementById("removeFromOriginal").checked
       };
+    }
 
+    function triggerTextDownload(filename, content) {
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("cutBtn").addEventListener("click", () => {
+      const options = getCutterOptions();
       const result = cutCharacterFromText(storyInput.value, charInput.value, options);
 
       if (result.error) {
@@ -459,20 +1106,82 @@
         return;
       }
 
+      batchResultsContainer.innerHTML = "";
       outputArea.value = result.extractedText;
-      statsBar.innerHTML = `
-        <span>ম্যাচ হওয়া ব্লক: <strong>${result.blockCount}</strong></span>
-        <span>মোট লাইন: <strong>${result.lineCount}</strong></span>
-      `;
+      updateOutputCounters(result.blockCount, result.extractedText);
 
       if (options.removeFromOriginal) {
         storyInput.value = result.remainingText;
+        updateMainCounters();
+        syncActiveNoteFromEditor();
       }
 
       statusMsg.textContent =
         result.blockCount > 0
-          ? `"${charInput.value.trim()}" এর ${result.blockCount}টি অংশ আলাদা করা হয়েছে।`
+          ? `"${charInput.value.trim()}" এর ${toBengaliDigits(result.blockCount)}টি অংশ আলাদা করা হয়েছে।`
           : `"${charInput.value.trim()}" নামের কোনো অংশ পাওয়া যায়নি।`;
+    });
+
+    document.getElementById("batchSplitBtn").addEventListener("click", () => {
+      const speakers = detectAllSpeakers(storyInput.value);
+      batchResultsContainer.innerHTML = "";
+
+      if (speakers.length === 0) {
+        statusMsg.textContent = "ব্যাচ স্প্লিট করার মতো কোনো ক্যারেক্টার ট্যাগ পাওয়া যায়নি।";
+        return;
+      }
+
+      const baseOpts = {
+        keepPrefix: document.getElementById("keepPrefix").checked,
+        includeMultiline: document.getElementById("includeMultiline").checked,
+        includeUnmarkedNarrator: document.getElementById("includeUnmarkedNarrator").checked,
+        removeFromOriginal: false
+      };
+
+      speakers.forEach(([speakerName]) => {
+        const res = cutCharacterFromText(storyInput.value, speakerName, baseOpts);
+        const words = countWords(res.extractedText);
+        const duration = formatAudioDuration(words);
+
+        const card = document.createElement("div");
+        card.className = "batch-card";
+        card.innerHTML = `
+          <div class="batch-card-head">
+            <span>${escapeHtml(speakerName)}</span>
+            <span class="badge">${toBengaliDigits(res.blockCount)} ব্লক</span>
+          </div>
+          <div class="batch-card-meta">${toBengaliDigits(words)} শব্দ • ~${duration}</div>
+          <div class="batch-preview">${escapeHtml(res.extractedText || "কোনো ডায়ালগ নেই")}</div>
+          <div class="controls-row" style="margin-top:auto;">
+            <button type="button" class="secondary batch-view-btn">দেখুন</button>
+            <button type="button" class="secondary batch-save-btn">নোটে সেভ</button>
+            <button type="button" class="secondary batch-dl-btn">.txt</button>
+          </div>
+        `;
+
+        card.querySelector(".batch-view-btn").addEventListener("click", () => {
+          charInput.value = speakerName;
+          outputArea.value = res.extractedText;
+          updateOutputCounters(res.blockCount, res.extractedText);
+          statusMsg.textContent = `"${speakerName}" এর অংশ প্রিভিউ বক্সে দেখানো হচ্ছে।`;
+        });
+
+        card.querySelector(".batch-save-btn").addEventListener("click", () => {
+          const baseTitle = (noteTitleInput.value || "স্ক্রিপ্ট").replace(/\.txt$/i, "");
+          createNewNote(`${baseTitle} — ${speakerName}.txt`, res.extractedText);
+          statusMsg.textContent = `"${speakerName}" এর ডায়ালগ নতুন নোট হিসেবে সেভ হয়েছে।`;
+        });
+
+        card.querySelector(".batch-dl-btn").addEventListener("click", () => {
+          const safeName = speakerName.replace(/[\\/:*?"<>|]/g, "_");
+          triggerTextDownload(`${safeName}_cut.txt`, res.extractedText);
+          statusMsg.textContent = `${safeName}_cut.txt ডাউনলোড হয়েছে।`;
+        });
+
+        batchResultsContainer.appendChild(card);
+      });
+
+      statusMsg.textContent = `মোট ${toBengaliDigits(speakers.length)}টি ক্যারেক্টার আলাদা করা হয়েছে।`;
     });
 
     document.getElementById("detectCharsBtn").addEventListener("click", () => {
@@ -488,7 +1197,7 @@
         const chip = document.createElement("button");
         chip.type = "button";
         chip.className = "tag-chip";
-        chip.textContent = `${name} (${count})`;
+        chip.textContent = `${name} (${toBengaliDigits(count)})`;
         chip.addEventListener("click", () => {
           charInput.value = name;
           document.getElementById("cutBtn").click();
@@ -497,15 +1206,26 @@
       });
     });
 
+    document.getElementById("saveCutAsNoteBtn").addEventListener("click", () => {
+      if (!outputArea.value.trim()) {
+        statusMsg.textContent = "নতুন নোট হিসেবে সেভ করার মতো কোনো কাটা অংশ নেই।";
+        return;
+      }
+      const charName = charInput.value.trim() || "ক্যারেক্টার";
+      const baseTitle = (noteTitleInput.value || "স্ক্রিপ্ট").replace(/\.txt$/i, "");
+      createNewNote(`${baseTitle} — ${charName}.txt`, outputArea.value);
+      statusMsg.textContent = `"${charName}" এর কাটা অংশ নতুন স্ক্রিপ্ট হিসেবে সেভ হয়েছে।`;
+    });
+
     document.getElementById("clearStoryBtn").addEventListener("click", () => {
       storyInput.value = "";
       outputArea.value = "";
+      batchResultsContainer.innerHTML = "";
       detectedCharsBox.innerHTML = "";
-      statusMsg.textContent = "";
-      statsBar.innerHTML = `
-        <span>ম্যাচ হওয়া ব্লক: <strong>0</strong></span>
-        <span>মোট লাইন: <strong>0</strong></span>
-      `;
+      updateMainCounters();
+      updateOutputCounters(0, "");
+      syncActiveNoteFromEditor();
+      statusMsg.textContent = "স্ক্রিপ্ট ক্লিয়ার করা হয়েছে।";
     });
 
     document.getElementById("copyOutBtn").addEventListener("click", async () => {
@@ -529,15 +1249,114 @@
         return;
       }
       const charName = (charInput.value.trim() || "character").replace(/[\\/:*?"<>|]/g, "_");
-      const blob = new Blob([outputArea.value], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${charName}_cut.txt`;
-      a.click();
-      URL.revokeObjectURL(url);
+      triggerTextDownload(`${charName}_cut.txt`, outputArea.value);
       statusMsg.textContent = `${charName}_cut.txt ফাইল ডাউনলোড হয়েছে।`;
     });
+
+    document.getElementById("downloadNoteTxtBtn").addEventListener("click", () => {
+      const rawTitle = (noteTitleInput.value.trim() || "script").replace(/\.txt$/i, "");
+      const safeName = rawTitle.replace(/[\\/:*?"<>|]/g, "_");
+      triggerTextDownload(`${safeName}.txt`, storyInput.value || "");
+      statusMsg.textContent = `${safeName}.txt ফাইল ডাউনলোড হয়েছে।`;
+    });
+
+    // Note Controls & File Import/Backup
+    let autoSaveTimer = null;
+    function scheduleAutoSave() {
+      saveStatusBadge.textContent = "সেভ হচ্ছে...";
+      updateMainCounters();
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(() => {
+        syncActiveNoteFromEditor();
+      }, 300);
+    }
+
+    storyInput.addEventListener("input", scheduleAutoSave);
+    noteTitleInput.addEventListener("input", scheduleAutoSave);
+    noteSearchInput.addEventListener("input", renderNotesList);
+    noteSortSelect.addEventListener("change", renderNotesList);
+
+    document.getElementById("saveNoteBtn").addEventListener("click", () => {
+      syncActiveNoteFromEditor();
+      statusMsg.textContent = "স্ক্রিপ্ট লোকাল স্টোরেজে সেভ হয়েছে।";
+    });
+
+    document.getElementById("newNoteBtn").addEventListener("click", () => {
+      createNewNote();
+      statusMsg.textContent = "নতুন স্ক্রিপ্ট তৈরি হয়েছে।";
+    });
+
+    document.getElementById("deleteNoteBtn").addEventListener("click", deleteCurrentNote);
+
+    const txtFileInput = document.getElementById("txtFileInput");
+    document.getElementById("importTxtBtn").addEventListener("click", () => txtFileInput.click());
+    txtFileInput.addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      for (const file of files) {
+        const text = await file.text();
+        createNewNote(file.name, text);
+      }
+      if (files.length > 0) {
+        statusMsg.textContent = `${toBengaliDigits(files.length)}টি .txt ফাইল ইম্পোর্ট করা হয়েছে।`;
+      }
+      txtFileInput.value = "";
+    });
+
+    document.getElementById("exportBackupBtn").addEventListener("click", () => {
+      const payload = JSON.stringify({ exportedAt: Date.now(), notes }, null, 2);
+      triggerTextDownload("badsha_diary_backup.json", payload);
+      statusMsg.textContent = "ব্যাকআপ ফাইল ডাউনলোড হয়েছে।";
+    });
+
+    const jsonFileInput = document.getElementById("jsonFileInput");
+    document.getElementById("importBackupBtn").addEventListener("click", () => jsonFileInput.click());
+    jsonFileInput.addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        const importedNotes = Array.isArray(parsed) ? parsed : parsed.notes;
+        if (!Array.isArray(importedNotes)) {
+          statusMsg.textContent = "সঠিক ব্যাকআপ JSON ফাইল নয়।";
+          return;
+        }
+        const existingIds = new Set(notes.map((n) => n.id));
+        let added = 0;
+        for (const item of importedNotes) {
+          if (item && typeof item.content === "string") {
+            const safeId =
+              item.id && !existingIds.has(item.id)
+                ? item.id
+                : "note_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+            notes.unshift({
+              id: safeId,
+              title: item.title || "ইম্পোর্টেড স্ক্রিপ্ট.txt",
+              content: item.content,
+              updatedAt: item.updatedAt || Date.now()
+            });
+            existingIds.add(safeId);
+            added++;
+          }
+        }
+        persistNotes();
+        renderNotesList();
+        statusMsg.textContent = `${toBengaliDigits(added)}টি স্ক্রিপ্ট রিস্টোর করা হয়েছে।`;
+      } catch {
+        statusMsg.textContent = "ব্যাকআপ ফাইল পড়তে সমস্যা হয়েছে।";
+      }
+      jsonFileInput.value = "";
+    });
+
+    // Initialize App
+    loadNotesFromStorage();
+    const initialNote = notes.find((n) => n.id === activeNoteId) || notes[0];
+    if (initialNote) {
+      noteTitleInput.value = initialNote.title;
+      storyInput.value = initialNote.content;
+    }
+    updateMainCounters();
+    updateOutputCounters(0, "");
+    renderNotesList();
   </script>
 </body>
 </html>
