@@ -1,27 +1,13 @@
 {
-  "name": "Badsha Diary",
+  "name": "Badsha Diary — অফলাইন নোটপ্যাড ও ক্যারেক্টার কাটার",
   "short_name": "Badsha Diary",
-  "description": "Offline story notes and character script cutter app.",
+  "description": "অফলাইন নোটপ্যাড, স্ক্রিপ্ট এডিটর, ওয়ার্ড কাউন্টার ও ক্যারেক্টার কাটার অ্যাপ।",
   "start_url": "/badsha-diary/",
   "scope": "/badsha-diary/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#121212",
-  "theme_color": "#121212",
+  "background_color": "#121417",
+  "theme_color": "#121417",
   "lang": "bn",
-  "dir": "ltr",
-  "icons": [
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ]
+  "dir": "ltr"
 }
