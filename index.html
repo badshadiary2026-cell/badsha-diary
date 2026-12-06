@@ -2,688 +2,1132 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f1115" />
-  <title>Badsha Diary — প্রফেশনাল অফলাইন স্ক্রিপ্ট ও ক্যারেক্টার কাটার</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#121417" />
+  <title>Badsha Diary — অফলাইন নোটপ্যাড ও ক্যারেক্টার কাটার</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0f1115;
-      --panel: #181b20;
-      --panel-2: #20242b;
-      --panel-3: #272c35;
-      --text: #f3f5f8;
-      --muted: #9aa2b1;
-      --accent: #10b981;
-      --accent-hover: #059669;
+      --bg: #121417;
+      --surface: #1a1d22;
+      --surface-2: #22262d;
+      --surface-3: #2a2f38;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #689f38;
+      --accent-bright: #10b981;
       --accent-soft: rgba(16, 185, 129, 0.14);
-      --border: #2a2f3a;
-      --warn: #f59e0b;
+      --border: #2e333d;
+      --warn: #fbbf24;
       --danger: #ef4444;
-      --radius-lg: 14px;
-      --radius-md: 10px;
-      --radius-sm: 8px;
-      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --editor-font-size: 17px;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
       background: var(--bg);
       color: var(--text);
       font-family: "Hind Siliguri", "Noto Sans Bengali", system-ui, -apple-system, sans-serif;
-      line-height: 1.65;
       min-height: 100vh;
+      overflow-x: hidden;
     }
 
-    /* Top Header */
-    .topbar {
+    .app-shell {
+      max-width: 820px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top App Bar (Notepad Free Style) */
+    .appbar {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(15, 17, 21, 0.92);
-      backdrop-filter: blur(12px);
+      height: 58px;
+      background: #16191e;
       border-bottom: 1px solid var(--border);
-      padding: 12px 18px;
-    }
-
-    .topbar-inner {
-      max-width: 1280px;
-      margin: 0 auto;
+      padding: 0 12px;
       display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
     }
 
-    .brand {
+    .appbar-left {
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
     }
 
-    .brand-logo {
+    .appbar-title {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .appbar-sub {
+      font-size: 0.72rem;
+      color: var(--accent-bright);
+      background: var(--accent-soft);
+      padding: 1px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      white-space: nowrap;
+    }
+
+    .appbar-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: var(--text);
       width: 38px;
       height: 38px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #10b981, #047857);
-      display: flex;
+      border-radius: 50%;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-weight: 700;
-      font-size: 1.15rem;
-      color: #fff;
-      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
-    }
-
-    .brand-title {
       font-size: 1.2rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-2);
+    }
+
+    .text-action-btn {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
       font-weight: 700;
-      letter-spacing: 0.2px;
-      line-height: 1.2;
+      font-family: inherit;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
-    .brand-badges {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      margin-top: 2px;
+    .text-action-btn:hover {
+      background: var(--surface-2);
     }
 
-    .badge {
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
+    .text-action-btn:disabled {
+      opacity: 0.38;
+      cursor: default;
+    }
+
+    .cut-pill-btn {
       background: var(--accent-soft);
       color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.3);
-    }
-
-    .badge.muted-badge {
-      background: var(--panel-2);
-      color: var(--muted);
-      border-color: var(--border);
-    }
-
-    .top-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    /* Main Workspace Layout */
-    .workspace {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 18px;
-      display: grid;
-      grid-template-columns: 310px 1fr;
-      gap: 16px;
-      align-items: start;
-    }
-
-    @media (max-width: 960px) {
-      .workspace {
-        grid-template-columns: 1fr;
-        padding: 12px;
-      }
-    }
-
-    /* Panels & Cards */
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 14px;
-      box-shadow: var(--shadow);
-    }
-
-    .panel-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .panel-title {
-      font-size: 1rem;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.84rem;
       font-weight: 700;
-      color: var(--text);
-    }
-
-    .panel-sub {
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    /* Notes Sidebar */
-    .search-sort-row {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    input[type="text"],
-    select,
-    textarea {
-      width: 100%;
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 9px 12px;
-      font-size: 0.95rem;
-      font-family: inherit;
-      outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    input[type="text"]:focus,
-    select:focus,
-    textarea:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
-    }
-
-    .notes-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 72vh;
-      overflow-y: auto;
-      padding-right: 2px;
-    }
-
-    .note-item {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 11px 12px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .note-item:hover {
-      border-color: #3d4554;
-      background: var(--panel-3);
-    }
-
-    .note-item.active {
-      border-color: var(--accent);
-      background: rgba(16, 185, 129, 0.08);
-    }
-
-    .note-item-title {
-      font-weight: 700;
-      font-size: 0.95rem;
-      color: var(--text);
-      margin-bottom: 4px;
-      word-break: break-word;
-    }
-
-    .note-item-meta {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 6px;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .empty-notes {
-      text-align: center;
-      padding: 28px 12px;
-      color: var(--muted);
-      font-size: 0.9rem;
-      border: 1px dashed var(--border);
-      border-radius: var(--radius-md);
-    }
-
-    /* Right Workspace */
-    .main-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .editor-top-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
-
-    .title-input-wrap {
-      flex: 1 1 260px;
-    }
-
-    .controls-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      margin-top: 10px;
-    }
-
-    button {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: var(--radius-sm);
-      padding: 8px 14px;
-      font-size: 0.88rem;
-      font-weight: 600;
       font-family: inherit;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      transition: background 0.15s ease, transform 0.08s ease;
+      gap: 4px;
+      white-space: nowrap;
     }
 
-    button:hover {
-      background: var(--accent-hover);
+    .cut-pill-btn:hover {
+      background: rgba(16, 185, 129, 0.24);
     }
 
-    button:active {
-      transform: scale(0.98);
-    }
-
-    button.secondary {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    button.secondary:hover {
-      background: var(--panel-3);
-    }
-
-    button.danger {
-      background: rgba(239, 68, 68, 0.14);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.35);
-    }
-
-    button.danger:hover {
-      background: rgba(239, 68, 68, 0.25);
-    }
-
-    textarea.script-box {
-      min-height: 250px;
-      resize: vertical;
-      line-height: 1.75;
-      font-size: 1rem;
-    }
-
-    textarea.output-box {
-      min-height: 220px;
-      resize: vertical;
-      line-height: 1.75;
-      font-size: 0.98rem;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    /* Word & Audio Counter Bar */
-    .counter-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .stat-card {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
+    /* Search & Filter Bar */
+    .search-bar-wrap {
+      background: var(--surface);
       padding: 10px 12px;
-    }
-
-    .stat-label {
-      font-size: 0.78rem;
-      color: var(--muted);
-      display: block;
-    }
-
-    .stat-value {
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: var(--text);
-      margin-top: 2px;
-      display: block;
-    }
-
-    .stat-value.accent-text {
-      color: #34d399;
-    }
-
-    /* Cutter Section */
-    .options-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 10px;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-    }
-
-    .check-item {
-      display: flex;
-      align-items: flex-start;
+      border-bottom: 1px solid var(--border);
+      display: none;
       gap: 8px;
-      font-size: 0.88rem;
-      color: var(--muted);
-      cursor: pointer;
+      align-items: center;
     }
 
-    .check-item input {
-      margin-top: 4px;
-      accent-color: var(--accent);
-    }
-
-    .detected-tags {
+    .search-bar-wrap.open {
       display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin-top: 10px;
     }
 
-    .tag-chip {
-      background: var(--panel-2);
+    .search-input {
+      flex: 1;
+      background: var(--surface-2);
       border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
       color: var(--text);
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 0.83rem;
-      font-weight: 600;
-      cursor: pointer;
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
     }
 
-    .tag-chip:hover {
-      border-color: var(--accent);
+    .search-input:focus {
+      border-color: var(--accent-bright);
+    }
+
+    /* Category Pills Strip */
+    .cat-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      background: #14171b;
+      scrollbar-width: none;
+    }
+
+    .cat-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .cat-pill.active {
       background: var(--accent-soft);
+      border-color: var(--accent-bright);
       color: #6ee7b7;
     }
 
-    /* Batch Results Grid */
-    .batch-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .batch-card {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 11px;
+    /* Notes List (Notepad Free Cards) */
+    .notes-container {
+      flex: 1;
+      padding: 10px 10px 90px;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
-    .batch-card-head {
+    .note-card {
+      background: var(--surface);
+      border: 1px solid #353b47;
+      border-radius: 9px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      position: relative;
+    }
+
+    .note-card:hover {
+      background: var(--surface-2);
+      border-color: #4b5563;
+    }
+
+    .note-card.selected {
+      border-color: var(--accent-bright);
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .note-card-top {
       display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .note-card-title {
+      font-size: 1.03rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .note-card-snippet {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 3px;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .note-card-bottom {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      font-weight: 700;
-      font-size: 0.92rem;
-    }
-
-    .batch-card-meta {
       font-size: 0.78rem;
       color: var(--muted);
     }
 
-    .batch-preview {
-      background: var(--panel);
+    .note-stats-tag {
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.1);
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .note-cat-tag {
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 8px;
+      padding: 1px 7px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 64px 20px;
+      color: var(--muted);
+    }
+
+    .empty-state p {
+      margin-bottom: 6px;
+      font-size: 1rem;
+    }
+
+    /* Floating Action Button (+) */
+    .fab {
+      position: fixed;
+      right: 22px;
+      bottom: 24px;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: #789262;
+      color: #fff;
+      border: none;
+      font-size: 1.9rem;
+      font-weight: 400;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
+      z-index: 25;
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .fab:hover {
+      background: #87a36f;
+      transform: scale(1.04);
+    }
+
+    .fab.select-mode {
+      background: var(--accent-bright);
+      font-size: 1.4rem;
+    }
+
+    /* Multi-select Toolbar */
+    .select-bar {
+      display: none;
+      background: #1e2923;
+      border-bottom: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 8px 12px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .select-bar.open {
+      display: flex;
+    }
+
+    /* Dropdown Menu (3-dots) */
+    .dropdown-menu {
+      position: fixed;
+      top: 52px;
+      right: 12px;
+      width: 235px;
+      background: #23272f;
+      border: 1px solid #383e4a;
+      border-radius: 8px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      z-index: 60;
+      display: none;
+      flex-direction: column;
+      padding: 6px 0;
+      max-height: 82vh;
+      overflow-y: auto;
+    }
+
+    .dropdown-menu.open {
+      display: flex;
+    }
+
+    .menu-item {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      text-align: left;
+      padding: 11px 16px;
+      font-size: 0.94rem;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .menu-item:hover {
+      background: var(--surface-3);
+    }
+
+    .menu-item.danger-text {
+      color: #f87171;
+    }
+
+    /* Slide-out Drawer Menu (Notepad Free Left Drawer) */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 70;
+      display: none;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 275px;
+      max-width: 82vw;
+      background: #181b20;
+      border-right: 1px solid var(--border);
+      z-index: 80;
+      transform: translateX(-100%);
+      transition: transform 0.22s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 18px 16px;
+      background: linear-gradient(135deg, #253329, #181b20);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-header h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .drawer-header p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .drawer-list {
+      padding: 8px 0;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .drawer-item {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 12px 18px;
+      text-align: left;
+      font-size: 0.96rem;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+    }
+
+    .drawer-item:hover,
+    .drawer-item.active {
+      background: var(--surface-2);
+      color: #6ee7b7;
+    }
+
+    .drawer-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 8px 0;
+    }
+
+    .drawer-section-label {
+      padding: 6px 18px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Full-Screen Editor View (Notepad Free Editor Style) */
+    .editor-view {
+      display: none;
+      flex-direction: column;
+      min-height: 100vh;
+      background: var(--bg);
+    }
+
+    .editor-view.open {
+      display: flex;
+    }
+
+    .editor-find-bar {
+      display: none;
+      background: var(--surface);
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+      align-items: center;
+    }
+
+    .editor-find-bar.open {
+      display: flex;
+    }
+
+    .editor-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 14px 68px;
+    }
+
+    .editor-title-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid #3a404c;
+      color: var(--text);
+      font-size: 1.12rem;
+      font-weight: 600;
+      font-family: inherit;
+      padding: 6px 2px 10px;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .editor-title-input:focus {
+      border-bottom-color: var(--accent-bright);
+    }
+
+    .editor-textarea {
+      flex: 1;
+      width: 100%;
+      min-height: calc(100vh - 190px);
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: var(--editor-font-size);
+      font-family: inherit;
+      line-height: 1.75;
+      resize: none;
+      outline: none;
+    }
+
+    /* Bottom Live Word & Audio Counter Bar */
+    .editor-bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 820px;
+      background: #16191e;
+      border-top: 1px solid var(--border);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 25;
+      font-size: 0.8rem;
+    }
+
+    .counter-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: var(--muted);
+    }
+
+    .counter-summary strong {
+      color: var(--text);
+    }
+
+    .counter-summary .audio-hl {
+      color: #34d399;
+      font-weight: 700;
+    }
+
+    /* Character Cutter Modal / Bottom Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 90;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 720px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .cutter-sheet {
+      width: 100%;
+      max-width: 760px;
+      max-height: 92vh;
+      background: #181b20;
+      border: 1px solid #333945;
+      border-radius: 16px 16px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    @media (min-width: 720px) {
+      .cutter-sheet {
+        border-radius: 16px;
+      }
+    }
+
+    .sheet-header {
+      padding: 14px 16px;
+      background: #1e2229;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sheet-header h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .sheet-body {
+      padding: 14px 16px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .field-label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #d1d5db;
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    .sheet-input {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 0.96rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .sheet-input:focus {
+      border-color: var(--accent-bright);
+    }
+
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .char-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 11px;
+      border-radius: 999px;
       font-size: 0.82rem;
-      color: #d6dbe3;
-      max-height: 95px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .char-chip:hover {
+      border-color: var(--accent-bright);
+      background: var(--accent-soft);
+      color: #6ee7b7;
+    }
+
+    .opts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .check-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .check-label input {
+      margin-top: 3px;
+      accent-color: var(--accent-bright);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .primary-btn {
+      background: var(--accent-bright);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .primary-btn:hover {
+      background: #059669;
+    }
+
+    .secondary-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 13px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .secondary-btn:hover {
+      background: var(--surface-3);
+    }
+
+    .cut-stats-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .cut-stats-strip strong {
+      color: var(--text);
+    }
+
+    .cut-output-area {
+      width: 100%;
+      min-height: 185px;
+      background: #121417;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 0.94rem;
+      font-family: inherit;
+      line-height: 1.7;
+      resize: vertical;
+      outline: none;
+    }
+
+    .batch-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 8px;
+    }
+
+    .batch-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .batch-item-title {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .batch-item-preview {
+      font-size: 0.8rem;
+      color: var(--muted);
+      max-height: 62px;
       overflow: hidden;
       white-space: pre-wrap;
     }
 
-    .status-msg {
-      margin-top: 10px;
-      font-size: 0.88rem;
-      color: var(--warn);
-      min-height: 20px;
+    /* Toast Message */
+    .toast {
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #262b34;
+      color: #fff;
+      border: 1px solid #3f4756;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      z-index: 120;
+      display: none;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .hidden-input {
+    .toast.show {
+      display: block;
+    }
+
+    /* Simple Dialog Modal (Categories / Settings / Sort) */
+    .dialog-box {
+      width: 92%;
+      max-width: 420px;
+      background: #1e2229;
+      border: 1px solid #373e4b;
+      border-radius: 14px;
+      padding: 16px;
+      margin: auto;
+    }
+
+    .dialog-box h3 {
+      margin-bottom: 10px;
+      font-size: 1.05rem;
+    }
+
+    .hidden-file {
       display: none;
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <div class="brand-logo">ব</div>
-        <div>
-          <div class="brand-title">Badsha Diary</div>
-          <div class="brand-badges">
-            <span class="badge">১০০% অফলাইন</span>
-            <span class="badge muted-badge">স্ক্রিপ্ট ও ক্যারেক্টার কাটার</span>
-            <span class="badge muted-badge" id="saveStatusBadge">অটো-সেভ চালু</span>
-          </div>
+  <div class="app-shell">
+    <!-- ==================== HOME VIEW (NOTEPAD LIST) ==================== -->
+    <div id="homeView">
+      <header class="appbar">
+        <div class="appbar-left">
+          <button type="button" class="icon-btn" id="openDrawerBtn" aria-label="মেনু">☰</button>
+          <span class="appbar-title" id="homeHeaderTitle">Badsha Diary</span>
+          <span class="appbar-sub">অফলাইন</span>
+        </div>
+        <div class="appbar-right">
+          <button type="button" class="icon-btn" id="toggleSearchBtn" aria-label="খুঁজুন">🔍</button>
+          <button type="button" class="text-action-btn" id="openSortBtn">SORT</button>
+          <button type="button" class="icon-btn" id="homeMenuBtn" aria-label="আরও অপশন">⋮</button>
+        </div>
+      </header>
+
+      <!-- Multi-Select Action Bar -->
+      <div class="select-bar" id="selectBar">
+        <span id="selectedCountText" style="font-size:0.88rem; font-weight:700;">০টি সিলেক্ট করা</span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="secondary-btn" id="bulkExportBtn">.txt এক্সপোর্ট</button>
+          <button type="button" class="secondary-btn" id="bulkTrashBtn" style="color:#f87171;">ডিলিট</button>
+          <button type="button" class="secondary-btn" id="exitSelectBtn">✕</button>
         </div>
       </div>
 
-      <div class="top-actions">
-        <button type="button" id="newNoteBtn">+ নতুন স্ক্রিপ্ট</button>
-        <button type="button" class="secondary" id="importTxtBtn">.txt ইম্পোর্ট</button>
-        <button type="button" class="secondary" id="exportBackupBtn">ব্যাকআপ (.json)</button>
-        <button type="button" class="secondary" id="importBackupBtn">রিস্টোর</button>
-        <input type="file" id="txtFileInput" class="hidden-input" accept=".txt,text/plain" multiple />
-        <input type="file" id="jsonFileInput" class="hidden-input" accept=".json,application/json" />
+      <!-- Search Bar -->
+      <div class="search-bar-wrap" id="homeSearchWrap">
+        <input type="text" class="search-input" id="homeSearchInput" placeholder="নোট বা গল্পের ভেতর খুঁজুন..." />
+        <button type="button" class="secondary-btn" id="clearSearchBtn">মুছুন</button>
+      </div>
+
+      <!-- Category Strip -->
+      <div class="cat-strip" id="categoryStrip"></div>
+
+      <!-- Notes Cards List -->
+      <main class="notes-container" id="notesListContainer"></main>
+
+      <!-- Floating + / ✓ Button -->
+      <button type="button" class="fab" id="fabBtn" aria-label="নতুন নোট">+</button>
+    </div>
+
+    <!-- ==================== EDITOR VIEW (NOTEPAD EDITOR) ==================== -->
+    <div class="editor-view" id="editorView">
+      <header class="appbar">
+        <div class="appbar-left">
+          <button type="button" class="icon-btn" id="backToHomeBtn" aria-label="ফিরে যান">←</button>
+          <span class="appbar-title">Badsha Diary</span>
+        </div>
+        <div class="appbar-right">
+          <button type="button" class="cut-pill-btn" id="openCutterBtn">✂️ কাট</button>
+          <button type="button" class="text-action-btn" id="saveEditorBtn">SAVE</button>
+          <button type="button" class="text-action-btn" id="undoEditorBtn" disabled>UNDO</button>
+          <button type="button" class="icon-btn" id="editorMenuBtn" aria-label="এডিটর মেনু">⋮</button>
+        </div>
+      </header>
+
+      <!-- Find inside note bar -->
+      <div class="editor-find-bar" id="editorFindBar">
+        <input type="text" class="search-input" id="inNoteFindInput" placeholder="এই স্ক্রিপ্টে শব্দ খুঁজুন..." />
+        <span id="inNoteFindCount" style="font-size:0.8rem; color:var(--muted); white-space:nowrap;">০টি</span>
+        <button type="button" class="secondary-btn" id="closeFindBarBtn">✕</button>
+      </div>
+
+      <div class="editor-body" id="editorBodyWrap">
+        <input type="text" class="editor-title-input" id="editorTitleInput" placeholder="নোট বা স্ক্রিপ্টের নাম লিখুন..." />
+        <textarea class="editor-textarea" id="editorTextarea" placeholder="এখানে গল্প বা ডায়ালগ লিখুন অথবা পেস্ট করুন..."></textarea>
+      </div>
+
+      <!-- Bottom Live Word & Audio Counter Bar -->
+      <div class="editor-bottom-bar">
+        <div class="counter-summary">
+          <span>শব্দ: <strong id="edWords">০</strong></span>
+          <span>অক্ষর: <strong id="edChars">০</strong></span>
+          <span>লাইন: <strong id="edLines">০</strong></span>
+          <span>অডিও: <span class="audio-hl" id="edAudio">০০:০০</span></span>
+        </div>
+        <button type="button" class="cut-pill-btn" id="bottomCutBtn">✂️ ক্যারেক্টার কাট</button>
       </div>
     </div>
-  </header>
+  </div>
 
-  <main class="workspace">
-    <!-- Left Sidebar: Saved Scripts / Notes -->
-    <aside class="panel">
-      <div class="panel-header">
+  <!-- Home 3-Dot Menu -->
+  <div class="dropdown-menu" id="homeDropdown">
+    <button type="button" class="menu-item" id="menuSelectAll">সব নোট সিলেক্ট করুন</button>
+    <button type="button" class="menu-item" id="menuImportTxt">.txt ফাইল ইম্পোর্ট করুন</button>
+    <button type="button" class="menu-item" id="menuExportAllTxt">সব নোট .txt এক্সপোর্ট</button>
+  </div>
+
+  <!-- Editor 3-Dot Menu (Notepad Free Style) -->
+  <div class="dropdown-menu" id="editorDropdown">
+    <button type="button" class="menu-item" id="edMenuRedo">Redo (পুনরায় করুন)</button>
+    <button type="button" class="menu-item" id="edMenuUndoAll">Undo all (আগের অবস্থায়)</button>
+    <button type="button" class="menu-item" id="edMenuCut">✂️ ক্যারেক্টার কাট করুন</button>
+    <button type="button" class="menu-item" id="edMenuCopy">পুরো স্ক্রিপ্ট কপি করুন</button>
+    <button type="button" class="menu-item" id="edMenuFind">স্ক্রিপ্টে খুঁজুন (Search)</button>
+    <button type="button" class="menu-item" id="edMenuExportTxt">.txt ফাইল এক্সপোর্ট</button>
+    <button type="button" class="menu-item" id="edMenuCategorize">ক্যাটাগরি ঠিক করুন</button>
+    <button type="button" class="menu-item" id="edMenuColorize">নোটের রঙ বদলান (Colorize)</button>
+    <button type="button" class="menu-item" id="edMenuReadMode">রিড মোড চালু/বন্ধ</button>
+    <button type="button" class="menu-item" id="edMenuInfo">শব্দ ও অডিও তথ্য (Info)</button>
+    <button type="button" class="menu-item danger-text" id="edMenuDelete">ডিলিট করুন</button>
+  </div>
+
+  <!-- Left Drawer Menu -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="leftDrawer">
+    <div class="drawer-header">
+      <h2>Badsha Diary</h2>
+      <p>অফলাইন নোটপ্যাড ও স্ক্রিপ্ট কাটার</p>
+    </div>
+    <div class="drawer-list">
+      <button type="button" class="drawer-item active" data-view="all">📝 সব নোট (Notes)</button>
+      <div class="drawer-divider"></div>
+      <div class="drawer-section-label">ক্যাটাগরি (Categories)</div>
+      <div id="drawerCategoriesList"></div>
+      <button type="button" class="drawer-item" id="drawerAddCatBtn">➕ ক্যাটাগরি যোগ / এডিট</button>
+      <div class="drawer-divider"></div>
+      <button type="button" class="drawer-item" id="drawerBackupBtn">💾 ব্যাকআপ ডাউনলোড (.json)</button>
+      <button type="button" class="drawer-item" id="drawerRestoreBtn">📂 ব্যাকআপ রিস্টোর</button>
+      <button type="button" class="drawer-item" data-view="trash">🗑️ রিসাইকেল বিন (Trash)</button>
+      <div class="drawer-divider"></div>
+      <button type="button" class="drawer-item" id="drawerSettingsBtn">⚙️ সেটিংস (Settings)</button>
+    </div>
+  </aside>
+
+  <!-- ==================== CHARACTER CUTTER BOTTOM SHEET ==================== -->
+  <div class="modal-backdrop" id="cutterModal">
+    <div class="cutter-sheet">
+      <div class="sheet-header">
+        <h3>✂️ ক্যারেক্টার কাট ইঞ্জিন</h3>
+        <button type="button" class="secondary-btn" id="closeCutterBtn">বন্ধ করুন ✕</button>
+      </div>
+      <div class="sheet-body">
         <div>
-          <div class="panel-title">সংরক্ষিত স্ক্রিপ্টসমূহ</div>
-          <div class="panel-sub" id="notesCountLabel">০টি স্ক্রিপ্ট সেভ আছে</div>
-        </div>
-      </div>
-
-      <div class="search-sort-row">
-        <input type="text" id="noteSearchInput" placeholder="স্ক্রিপ্ট বা গল্প খুঁজুন..." />
-        <select id="noteSortSelect" aria-label="সর্ট করুন">
-          <option value="updated_desc">সাম্প্রতিক</option>
-          <option value="updated_asc">পুরনো আগে</option>
-          <option value="title_asc">নাম (ক-ঁ)</option>
-          <option value="words_desc">বেশি শব্দ আগে</option>
-        </select>
-      </div>
-
-      <div id="notesList" class="notes-list"></div>
-    </aside>
-
-    <!-- Right Main Area: Editor + Word Counter + Character Cutter -->
-    <section class="main-stack">
-      <!-- Script Editor Card -->
-      <div class="panel">
-        <div class="editor-top-bar">
-          <div class="title-input-wrap">
-            <input type="text" id="noteTitleInput" placeholder="স্ক্রিপ্ট বা গল্পের শিরোনাম লিখুন (যেমন: #সিনিয়র_ম্যাম_আপু_যখন_বউ.txt)" />
-          </div>
-          <div class="controls-row" style="margin-top:0;">
-            <button type="button" class="secondary" id="saveNoteBtn">এখনই সেভ</button>
-            <button type="button" class="secondary" id="downloadNoteTxtBtn">.txt ডাউনলোড</button>
-            <button type="button" class="danger" id="deleteNoteBtn">ডিলিট</button>
-          </div>
+          <span class="field-label">স্ক্রিপ্টে পাওয়া ক্যারেক্টারসমূহ (ক্লিক করলেই কাট হবে)</span>
+          <div class="chips-wrap" id="cutterDetectedChips"></div>
         </div>
 
-        <textarea id="storyInput" class="script-box" placeholder="এখানে সম্পূর্ণ গল্প বা স্ক্রিপ্ট পেস্ট করুন অথবা লিখুন..."></textarea>
-
-        <!-- Live Word, Character, Line & Audio Duration Counter -->
-        <div class="counter-grid" id="mainCounterGrid">
-          <div class="stat-card">
-            <span class="stat-label">মোট শব্দ (Words)</span>
-            <span class="stat-value" id="mainWordsStat">০</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-label">মোট অক্ষর (Characters)</span>
-            <span class="stat-value" id="mainCharsStat">০</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-label">মোট লাইন (Lines)</span>
-            <span class="stat-value" id="mainLinesStat">০</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-label">আনুমানিক অডিও সময় (~১২০ শব্দ/মি.)</span>
-            <span class="stat-value accent-text" id="mainAudioStat">০০:০০</span>
-          </div>
+        <div>
+          <label class="field-label" for="cutterCharInput">অথবা ক্যারেক্টারের নাম লিখুন</label>
+          <input type="text" class="sheet-input" id="cutterCharInput" placeholder="যেমন: ইরা অথবা আম্মু অথবা আমি অথবা কথক" />
         </div>
 
-        <div class="controls-row">
-          <button type="button" class="secondary" id="detectCharsBtn">সব ক্যারেক্টার খুঁজুন</button>
-          <button type="button" class="secondary" id="batchSplitBtn">সব চরিত্র আলাদা করুন (Batch Split)</button>
-          <button type="button" class="secondary" id="clearStoryBtn">স্ক্রিপ্ট ক্লিয়ার</button>
-        </div>
-
-        <div id="detectedCharsBox" class="detected-tags"></div>
-      </div>
-
-      <!-- Single Character Cutter Card -->
-      <div class="panel">
-        <div class="panel-header">
-          <div>
-            <div class="panel-title">ক্যারেক্টার কাট ইঞ্জিন (Character Cutter)</div>
-            <div class="panel-sub">বিরাম চিহ্ন (`ঃ`, `--`, `---`, `।`, `।।`, প্রশ্নবোধক, ইমোজি) ও ফরম্যাট একদম অপরিবর্তিত থাকবে</div>
-          </div>
-        </div>
-
-        <label for="charInput" style="display:block; font-weight:600; margin-bottom:6px;">
-          যে ক্যারেক্টারের অংশ কাট করতে চান তার নাম লিখুন
-        </label>
-        <input type="text" id="charInput" placeholder="যেমন: ইরা অথবা আম্মু অথবা আমি অথবা কথক" />
-
-        <div class="options-grid">
-          <label class="check-item">
-            <input type="checkbox" id="keepPrefix" checked />
-            <span>ক্যারেক্টারের নাম ও চিহ্নসহ রাখা (যেমন: <code>ইরাঃ ...</code>)</span>
+        <div class="opts-grid">
+          <label class="check-label">
+            <input type="checkbox" id="optKeepPrefix" checked />
+            <span>নাম ও চিহ্নসহ রাখা (যেমন: <code>ইরাঃ ...</code>)</span>
           </label>
-
-          <label class="check-item">
-            <input type="checkbox" id="includeMultiline" checked />
-            <span>ডায়ালগের পরবর্তী লাইনগুলো (নতুন ক্যারেক্টার না আসা পর্যন্ত) যুক্ত রাখা</span>
+          <label class="check-label">
+            <input type="checkbox" id="optMultiline" checked />
+            <span>ডায়ালগের পরবর্তী লাইনগুলো যুক্ত রাখা</span>
           </label>
-
-          <label class="check-item">
-            <input type="checkbox" id="includeUnmarkedNarrator" />
-            <span><code>কথক</code> সিলেক্ট করলে চিহ্নহীন বর্ণনার লাইনও ধরা</span>
+          <label class="check-label">
+            <input type="checkbox" id="optNarratorUnmarked" />
+            <span><code>কথক</code> দিলে চিহ্নহীন বর্ণনাও ধরা</span>
           </label>
-
-          <label class="check-item">
-            <input type="checkbox" id="removeFromOriginal" />
-            <span>মূল স্ক্রিপ্ট থেকে কাটা অংশ সরিয়ে ফেলা (Cut & Remove)</span>
+          <label class="check-label">
+            <input type="checkbox" id="optRemoveOriginal" />
+            <span>মূল নোট থেকে কাটা অংশ সরিয়ে ফেলা</span>
           </label>
         </div>
 
-        <div class="controls-row">
-          <button type="button" id="cutBtn">ক্যারেক্টার কাট করুন</button>
-          <button type="button" class="secondary" id="saveCutAsNoteBtn">নতুন নোট হিসেবে সেভ</button>
-          <button type="button" class="secondary" id="copyOutBtn">আউটপুট কপি করুন</button>
-          <button type="button" class="secondary" id="downloadTxtBtn">.txt ডাউনলোড</button>
+        <div class="btn-row">
+          <button type="button" class="primary-btn" id="runSingleCutBtn">ক্যারেক্টার কাট করুন</button>
+          <button type="button" class="secondary-btn" id="runBatchCutBtn">সব চরিত্র আলাদা করুন (Batch)</button>
         </div>
 
-        <div class="status-msg" id="statusMsg"></div>
+        <div class="cut-stats-strip" id="cutStatsStrip">
+          <span>ব্লক: <strong>০</strong></span>
+          <span>শব্দ: <strong>০</strong></span>
+          <span>লাইন: <strong>০</strong></span>
+          <span>অডিও সময়: <strong style="color:#34d399;">০০:০০</strong></span>
+        </div>
+
+        <textarea class="cut-output-area" id="cutterOutputBox" readonly placeholder="কাটা ডায়ালগ এখানে দেখাবে (বিরাম চিহ্ন ও ফরম্যাট হুবহু অক্ষত থাকবে)..."></textarea>
+
+        <div class="btn-row">
+          <button type="button" class="primary-btn" id="saveCutNewNoteBtn">নতুন নোট হিসেবে সেভ</button>
+          <button type="button" class="secondary-btn" id="copyCutBtn">কপি করুন</button>
+          <button type="button" class="secondary-btn" id="downloadCutTxtBtn">.txt ডাউনলোড</button>
+        </div>
+
+        <div class="batch-list" id="cutterBatchList"></div>
       </div>
+    </div>
+  </div>
 
-      <!-- Output Result Card -->
-      <div class="panel">
-        <div class="panel-header">
-          <div>
-            <div class="panel-title">কাটা অংশের রেজাল্ট</div>
-            <div class="panel-sub">কাটা ডায়ালগের শব্দ, লাইন ও আনুমানিক ভয়েস-ওভার সময়</div>
-          </div>
-        </div>
+  <!-- Generic Dialog Modal (Sort / Category / Colorize / Settings) -->
+  <div class="modal-backdrop" id="genericModal">
+    <div class="dialog-box" id="genericDialogContent"></div>
+  </div>
 
-        <div class="counter-grid" style="margin-top:0; margin-bottom:12px;">
-          <div class="stat-card">
-            <span class="stat-label">ম্যাচ হওয়া ব্লক</span>
-            <span class="stat-value" id="outBlocksStat">০</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-label">কাটা অংশের শব্দ</span>
-            <span class="stat-value" id="outWordsStat">০</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-label">মোট লাইন</span>
-            <span class="stat-value" id="outLinesStat">০</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-label">আনুমানিক অডিও সময়</span>
-            <span class="stat-value accent-text" id="outAudioStat">০০:০০</span>
-          </div>
-        </div>
+  <!-- Hidden File Inputs -->
+  <input type="file" id="importTxtFileInput" class="hidden-file" accept=".txt,text/plain" multiple />
+  <input type="file" id="restoreJsonFileInput" class="hidden-file" accept=".json,application/json" />
 
-        <textarea id="outputArea" class="output-box" readonly placeholder="ক্যারেক্টার কাট করুন চাপলে এখানে ফলাফল দেখাবে..."></textarea>
-
-        <div id="batchResultsContainer" class="batch-grid"></div>
-      </div>
-    </section>
-  </main>
+  <!-- Toast -->
+  <div class="toast" id="toastMsg"></div>
 
   <script>
-    const STORAGE_KEY = "badsha_diary_scripts_v1";
-    const ACTIVE_ID_KEY = "badsha_diary_active_id_v1";
+    // =========================================================================
+    // STORAGE & STATE
+    // =========================================================================
+    const DATA_KEY = "badsha_notepad_v2";
+    const LEGACY_KEY = "badsha_diary_scripts_v1";
 
-    // Bengali digit formatter
-    function toBengaliDigits(num) {
-      const bnDigits = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
-      return String(num).replace(/\d/g, (d) => bnDigits[Number(d)]);
+    let state = {
+      notes: [],
+      categories: ["গল্প", "অডিও স্ক্রিপ্ট", "কাটা ডায়ালগ"],
+      settings: {
+        fontSize: 17,
+        wpm: 120
+      },
+      sortBy: "updated_desc",
+      filterMode: "all", // "all" | "trash" | categoryName
+      activeNoteId: null,
+      selectMode: false,
+      selectedIds: new Set(),
+      readMode: false
+    };
+
+    // Undo / Redo stacks for current editor session
+    let undoStack = [];
+    let redoStack = [];
+    let initialSnapshot = "";
+
+    function toBn(num) {
+      const d = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+      return String(num).replace(/\d/g, (x) => d[Number(x)]);
     }
 
-    // Count words across Bengali, English, and numbers
     function countWords(text) {
       if (!text || !text.trim()) return 0;
-      const matches = text.trim().match(/[\u0980-\u09FF0-9০-৯A-Za-z_'-]+/g);
-      return matches ? matches.length : 0;
+      const m = text.trim().match(/[\u0980-\u09FF0-9০-৯A-Za-z_'-]+/g);
+      return m ? m.length : 0;
     }
 
-    // Estimate voiceover duration at ~120 words per minute (2 words/sec)
-    function formatAudioDuration(wordCount) {
-      if (!wordCount || wordCount <= 0) return "০০:০০";
-      const totalSeconds = Math.round((wordCount / 120) * 60);
-      const mins = Math.floor(totalSeconds / 60);
-      const secs = totalSeconds % 60;
-      const mm = String(mins).padStart(2, "0");
-      const ss = String(secs).padStart(2, "0");
-      return `${toBengaliDigits(mm)}:${toBengaliDigits(ss)}`;
+    function formatAudioTime(words) {
+      if (!words || words <= 0) return "০০:০০";
+      const wpm = state.settings.wpm || 120;
+      const totalSec = Math.round((words / wpm) * 60);
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${toBn(String(mins).padStart(2, "0"))}:${toBn(String(secs).padStart(2, "0"))}`;
     }
 
-    function formatDateBn(timestamp) {
+    function formatLastEdit(ts) {
       try {
-        const d = new Date(timestamp || Date.now());
+        const d = new Date(ts || Date.now());
         return d.toLocaleString("bn-BD", {
           day: "2-digit",
           month: "2-digit",
@@ -696,22 +1140,104 @@
       }
     }
 
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toastMsg");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2500);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(
+          DATA_KEY,
+          JSON.stringify({
+            notes: state.notes,
+            categories: state.categories,
+            settings: state.settings,
+            sortBy: state.sortBy
+          })
+        );
+      } catch {
+        showToast("স্টোরেজ পূর্ণ হয়েছে, ব্যাকআপ নিয়ে রাখুন।");
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(DATA_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.notes)) state.notes = parsed.notes;
+          if (Array.isArray(parsed.categories) && parsed.categories.length) {
+            state.categories = parsed.categories;
+          }
+          if (parsed.settings) {
+            state.settings = { ...state.settings, ...parsed.settings };
+          }
+          if (parsed.sortBy) state.sortBy = parsed.sortBy;
+        } else {
+          // Migrate from v1 if present
+          const oldRaw = localStorage.getItem(LEGACY_KEY);
+          if (oldRaw) {
+            const oldNotes = JSON.parse(oldRaw);
+            if (Array.isArray(oldNotes)) {
+              state.notes = oldNotes.map((n) => ({
+                id: n.id || "n_" + Date.now() + Math.random().toString(36).slice(2, 5),
+                title: n.title || "স্ক্রিপ্ট.txt",
+                content: n.content || "",
+                category: "",
+                color: "",
+                trashed: false,
+                updatedAt: n.updatedAt || Date.now()
+              }));
+            }
+          }
+        }
+      } catch {
+        // ignore parse issues
+      }
+
+      if (state.notes.length === 0) {
+        state.notes.push({
+          id: "note_" + Date.now(),
+          title: "#নমুনা_গল্প_পর্ব_১.txt",
+          content:
+            "কথক -- ছাদে দাঁড়িয়ে আকাশের দিকে তাকিয়ে আছি আর ভাবছি কি থেকে কি হয়ে গেলো।\n\nআম্মুঃ এখানে দাঁড়িয়ে আছিস কেন রুমে যা বউমা অপেক্ষা করছে ।\n\nআমি -- আম্মু কেন আমার সাথে এমনটা করলে? আমার জীবনটা কেন নষ্ট করলে৷\n\nইরাঃ তুই ভাবলি কি করে আমি তোকে বর হিসেবে মেনে নিবো? তোর জন্য আমার এত সুন্দর জীবন নষ্ট হয়ে গেলো।",
+          category: "অডিও স্ক্রিপ্ট",
+          color: "",
+          trashed: false,
+          updatedAt: Date.now()
+        });
+        saveState();
+      }
+
+      document.documentElement.style.setProperty("--editor-font-size", state.settings.fontSize + "px");
+    }
+
     // =========================================================================
-    // CORE CHARACTER CUTTER ENGINE (PRESERVED & INTEGRATED)
+    // PRESERVED CHARACTER CUTTER ENGINE (100% EXACT PUNCTUATION & LOGIC)
     // =========================================================================
 
-    // Escape regex special characters safely
     function escapeRegex(str) {
       return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     }
 
-    // Detect if a line is a scene/part header like "পর্ব ২" or "পর্ব ৪"
     function isPartHeader(line) {
       const trimmed = line.trim();
       return /^(পর্ব|অধ্যায়|অধ্যায়|পার্ট|part|episode)\s*[\d০-৯]+$/i.test(trimmed);
     }
 
-    // Match any speaker line at the start of a line: e.g. "আম্মুঃ ...", "ইরা --- ...", "কথক -- ..."
     function parseSpeakerLine(line) {
       const match = line.match(/^([ \t]*)([^\s:ঃ\-—–\r\n]+(?:\s+[^\s:ঃ\-—–\r\n]+){0,2})([ \t]*(?:[:ঃ]+|[ \t]*[-—–]{2,})[ \t]*)(.*)$/);
       if (!match) return null;
@@ -730,7 +1256,6 @@
       };
     }
 
-    // Check if a line specifically belongs to targetChar
     function matchesTargetSpeaker(line, targetChar) {
       const cleanTarget = targetChar.trim();
       if (!cleanTarget) return false;
@@ -745,7 +1270,6 @@
       return fallbackRegex.test(line);
     }
 
-    // Detect all speakers in the story
     function detectAllSpeakers(text) {
       const lines = text.split(/\r?\n/);
       const counts = new Map();
@@ -761,7 +1285,6 @@
       return Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
     }
 
-    // Core Character Cutter Engine
     function cutCharacterFromText(rawText, targetChar, options) {
       const cleanTarget = targetChar.trim();
       if (!cleanTarget) {
@@ -861,9 +1384,7 @@
       }
 
       const extractedText = extractedBlocks.join(lineEnding + lineEnding);
-      const totalExtractedLines = extractedText
-        ? extractedText.split(/\r?\n/).length
-        : 0;
+      const totalExtractedLines = extractedText ? extractedText.split(/\r?\n/).length : 0;
 
       return {
         extractedText,
@@ -875,137 +1396,80 @@
     }
 
     // =========================================================================
-    // NOTES / SCRIPTS STORAGE & UI STATE
+    // HOME VIEW RENDERING & NAVIGATION
     // =========================================================================
 
-    let notes = [];
-    let activeNoteId = null;
+    const homeView = document.getElementById("homeView");
+    const editorView = document.getElementById("editorView");
+    const notesListContainer = document.getElementById("notesListContainer");
+    const categoryStrip = document.getElementById("categoryStrip");
+    const homeSearchInput = document.getElementById("homeSearchInput");
+    const fabBtn = document.getElementById("fabBtn");
+    const selectBar = document.getElementById("selectBar");
 
-    const noteTitleInput = document.getElementById("noteTitleInput");
-    const storyInput = document.getElementById("storyInput");
-    const charInput = document.getElementById("charInput");
-    const outputArea = document.getElementById("outputArea");
-    const statusMsg = document.getElementById("statusMsg");
-    const notesListEl = document.getElementById("notesList");
-    const notesCountLabel = document.getElementById("notesCountLabel");
-    const noteSearchInput = document.getElementById("noteSearchInput");
-    const noteSortSelect = document.getElementById("noteSortSelect");
-    const detectedCharsBox = document.getElementById("detectedCharsBox");
-    const batchResultsContainer = document.getElementById("batchResultsContainer");
-    const saveStatusBadge = document.getElementById("saveStatusBadge");
-
-    function loadNotesFromStorage() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        notes = raw ? JSON.parse(raw) : [];
-        if (!Array.isArray(notes)) notes = [];
-      } catch {
-        notes = [];
-      }
-
-      if (notes.length === 0) {
-        const sampleId = "note_" + Date.now();
-        notes = [
-          {
-            id: sampleId,
-            title: "নমুনা স্ক্রিপ্ট — পর্ব ১.txt",
-            content:
-              "আম্মুঃ এখানে  দাড়িয়ে  আছিস কেন রুমে যা বউমা  অপেক্ষা  করছে ।\n\nকথক -- আমি আম্মুর দিয়ে  চলচল দৃষ্টিতে তাকিয়ে  বললাম৷\n\nআমি -- আম্মু  কেন আমার সাথে  এমনটা করলে?  আমার জীবনটা কেন নষ্ট  করলে৷\n\nইরাঃ তুই  ভাবলি কি করে  আমি তোকে বর হিসেবে  মেনে নিবো?   আমার থেকে  কোনো  কিছু  জিগ্যেস  না করে  তুই  আমার পাশে  বসার কোনো  সাহস  পেলি?",
-            updatedAt: Date.now()
-          }
-        ];
-        activeNoteId = sampleId;
-        persistNotes();
-      } else {
-        const savedActive = localStorage.getItem(ACTIVE_ID_KEY);
-        activeNoteId = notes.some((n) => n.id === savedActive) ? savedActive : notes[0].id;
-      }
-    }
-
-    function persistNotes() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
-        if (activeNoteId) {
-          localStorage.setItem(ACTIVE_ID_KEY, activeNoteId);
-        }
-        saveStatusBadge.textContent = "সেভ হয়েছে";
-      } catch {
-        saveStatusBadge.textContent = "স্টোরেজ সীমাবদ্ধ";
-      }
-    }
-
-    function syncActiveNoteFromEditor() {
-      if (!activeNoteId) return;
-      const idx = notes.findIndex((n) => n.id === activeNoteId);
-      if (idx === -1) return;
-
-      const titleVal = noteTitleInput.value.trim() || "নামহীন স্ক্রিপ্ট.txt";
-      notes[idx].title = titleVal;
-      notes[idx].content = storyInput.value;
-      notes[idx].updatedAt = Date.now();
-      persistNotes();
-      renderNotesList();
-    }
-
-    function selectNote(id) {
-      const found = notes.find((n) => n.id === id);
-      if (!found) return;
-      activeNoteId = found.id;
-      localStorage.setItem(ACTIVE_ID_KEY, activeNoteId);
-      noteTitleInput.value = found.title;
-      storyInput.value = found.content;
-      outputArea.value = "";
-      batchResultsContainer.innerHTML = "";
-      detectedCharsBox.innerHTML = "";
-      statusMsg.textContent = `"${found.title}" লোড হয়েছে।`;
-      updateMainCounters();
-      updateOutputCounters(0, "");
-      renderNotesList();
-    }
-
-    function createNewNote(customTitle = "", customContent = "") {
-      const id = "note_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-      const title =
-        customTitle.trim() ||
-        `নতুন স্ক্রিপ্ট ${toBengaliDigits(notes.length + 1)}.txt`;
-      const newNote = {
-        id,
-        title,
-        content: customContent,
-        updatedAt: Date.now()
+    function renderCategoriesUI() {
+      // Top strip
+      categoryStrip.innerHTML = "";
+      const allBtn = document.createElement("button");
+      allBtn.type = "button";
+      allBtn.className = "cat-pill" + (state.filterMode === "all" ? " active" : "");
+      allBtn.textContent = "সব নোট";
+      allBtn.onclick = () => {
+        state.filterMode = "all";
+        renderHome();
       };
-      notes.unshift(newNote);
-      activeNoteId = id;
-      persistNotes();
-      noteTitleInput.value = newNote.title;
-      storyInput.value = newNote.content;
-      updateMainCounters();
-      renderNotesList();
+      categoryStrip.appendChild(allBtn);
+
+      state.categories.forEach((cat) => {
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "cat-pill" + (state.filterMode === cat ? " active" : "");
+        pill.textContent = cat;
+        pill.onclick = () => {
+          state.filterMode = cat;
+          renderHome();
+        };
+        categoryStrip.appendChild(pill);
+      });
+
+      // Drawer categories
+      const drawerCats = document.getElementById("drawerCategoriesList");
+      drawerCats.innerHTML = "";
+      state.categories.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "drawer-item" + (state.filterMode === cat ? " active" : "");
+        btn.innerHTML = `📁 <span>${escapeHtml(cat)}</span>`;
+        btn.onclick = () => {
+          state.filterMode = cat;
+          closeDrawer();
+          renderHome();
+        };
+        drawerCats.appendChild(btn);
+      });
     }
 
-    function deleteCurrentNote() {
-      if (!activeNoteId) return;
-      const idx = notes.findIndex((n) => n.id === activeNoteId);
-      if (idx === -1) return;
+    function renderHome() {
+      renderCategoriesUI();
 
-      const removedTitle = notes[idx].title;
-      notes.splice(idx, 1);
-
-      if (notes.length === 0) {
-        createNewNote("নতুন স্ক্রিপ্ট ১.txt", "");
+      const headerTitle = document.getElementById("homeHeaderTitle");
+      if (state.filterMode === "trash") {
+        headerTitle.textContent = "রিসাইকেল বিন (Trash)";
+      } else if (state.filterMode !== "all") {
+        headerTitle.textContent = state.filterMode;
       } else {
-        activeNoteId = notes[0].id;
-        persistNotes();
-        selectNote(activeNoteId);
+        headerTitle.textContent = "Badsha Diary";
       }
-      statusMsg.textContent = `"${removedTitle}" ডিলিট করা হয়েছে।`;
-    }
 
-    function renderNotesList() {
-      const query = (noteSearchInput.value || "").trim().toLowerCase();
-      const sortMode = noteSortSelect.value;
+      const query = (homeSearchInput.value || "").trim().toLowerCase();
+      let list = state.notes.filter((n) => {
+        if (state.filterMode === "trash") {
+          if (!n.trashed) return false;
+        } else {
+          if (n.trashed) return false;
+          if (state.filterMode !== "all" && n.category !== state.filterMode) return false;
+        }
 
-      let filtered = notes.filter((n) => {
         if (!query) return true;
         return (
           (n.title || "").toLowerCase().includes(query) ||
@@ -1013,81 +1477,389 @@
         );
       });
 
-      filtered.sort((a, b) => {
-        if (sortMode === "updated_asc") return (a.updatedAt || 0) - (b.updatedAt || 0);
-        if (sortMode === "title_asc") return (a.title || "").localeCompare(b.title || "", "bn");
-        if (sortMode === "words_desc") return countWords(b.content) - countWords(a.content);
+      list.sort((a, b) => {
+        if (state.sortBy === "updated_asc") return (a.updatedAt || 0) - (b.updatedAt || 0);
+        if (state.sortBy === "title_asc") return (a.title || "").localeCompare(b.title || "", "bn");
+        if (state.sortBy === "words_desc") return countWords(b.content) - countWords(a.content);
         return (b.updatedAt || 0) - (a.updatedAt || 0);
       });
 
-      notesCountLabel.textContent = `${toBengaliDigits(notes.length)}টি স্ক্রিপ্ট সেভ আছে`;
+      // Multi-select state
+      if (state.selectMode) {
+        selectBar.classList.add("open");
+        document.getElementById("selectedCountText").textContent = `${toBn(state.selectedIds.size)}টি সিলেক্ট করা`;
+        fabBtn.classList.add("select-mode");
+        fabBtn.textContent = "✓";
+      } else {
+        selectBar.classList.remove("open");
+        fabBtn.classList.remove("select-mode");
+        fabBtn.textContent = "+";
+      }
 
-      if (filtered.length === 0) {
-        notesListEl.innerHTML = `<div class="empty-notes">কোনো স্ক্রিপ্ট পাওয়া যায়নি।</div>`;
+      if (list.length === 0) {
+        notesListContainer.innerHTML = `
+          <div class="empty-state">
+            <p>${state.filterMode === "trash" ? "রিসাইকেল বিন খালি আছে।" : "কোনো নোট বা স্ক্রিপ্ট নেই।"}</p>
+            <span style="font-size:0.85rem;">নিচের + বাটনে চাপ দিয়ে নতুন স্ক্রিপ্ট শুরু করুন।</span>
+          </div>
+        `;
         return;
       }
 
-      notesListEl.innerHTML = "";
-      filtered.forEach((n) => {
-        const wCount = countWords(n.content);
-        const item = document.createElement("div");
-        item.className = "note-item" + (n.id === activeNoteId ? " active" : "");
-        item.innerHTML = `
-          <div class="note-item-title">${escapeHtml(n.title)}</div>
-          <div class="note-item-meta">
-            <span>${toBengaliDigits(wCount)} শব্দ • ~${formatAudioDuration(wCount)}</span>
-            <span>${formatDateBn(n.updatedAt)}</span>
+      notesListContainer.innerHTML = "";
+      list.forEach((note) => {
+        const words = countWords(note.content);
+        const audio = formatAudioTime(words);
+        const isSelected = state.selectedIds.has(note.id);
+
+        const card = document.createElement("div");
+        card.className = "note-card" + (isSelected ? " selected" : "");
+        if (note.color) {
+          card.style.borderLeft = `4px solid ${note.color}`;
+        }
+
+        const snippet = (note.content || "").trim().split(/\r?\n/).find((l) => l.trim()) || "";
+
+        card.innerHTML = `
+          <div class="note-card-top">
+            <div class="note-card-title">${escapeHtml(note.title || "নামহীন নোট.txt")}</div>
+            ${note.category ? `<span class="note-cat-tag">${escapeHtml(note.category)}</span>` : ""}
+          </div>
+          ${snippet && snippet !== note.title ? `<div class="note-card-snippet">${escapeHtml(snippet)}</div>` : ""}
+          <div class="note-card-bottom">
+            <span class="note-stats-tag">${toBn(words)} শব্দ • ~${audio}</span>
+            <span>শেষ এডিট: ${formatLastEdit(note.updatedAt)}</span>
           </div>
         `;
-        item.addEventListener("click", () => selectNote(n.id));
-        notesListEl.appendChild(item);
+
+        card.addEventListener("click", () => {
+          if (state.selectMode) {
+            if (state.selectedIds.has(note.id)) {
+              state.selectedIds.delete(note.id);
+            } else {
+              state.selectedIds.add(note.id);
+            }
+            renderHome();
+            return;
+          }
+
+          if (note.trashed) {
+            openTrashNoteDialog(note);
+          } else {
+            openEditor(note.id);
+          }
+        });
+
+        // Long press to enter multi-select mode
+        let pressTimer = null;
+        card.addEventListener("pointerdown", () => {
+          pressTimer = setTimeout(() => {
+            state.selectMode = true;
+            state.selectedIds.add(note.id);
+            renderHome();
+          }, 520);
+        });
+        card.addEventListener("pointerup", () => clearTimeout(pressTimer));
+        card.addEventListener("pointerleave", () => clearTimeout(pressTimer));
+
+        notesListContainer.appendChild(card);
       });
     }
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
     // =========================================================================
-    // COUNTERS & CUTTER ACTIONS
+    // FULL-SCREEN EDITOR LOGIC
     // =========================================================================
 
-    function updateMainCounters() {
-      const text = storyInput.value || "";
+    const editorTitleInput = document.getElementById("editorTitleInput");
+    const editorTextarea = document.getElementById("editorTextarea");
+    const undoEditorBtn = document.getElementById("undoEditorBtn");
+
+    function updateEditorCounters() {
+      const text = editorTextarea.value || "";
       const words = countWords(text);
       const chars = text.length;
       const lines = text ? text.split(/\r?\n/).length : 0;
 
-      document.getElementById("mainWordsStat").textContent = toBengaliDigits(words);
-      document.getElementById("mainCharsStat").textContent = toBengaliDigits(chars);
-      document.getElementById("mainLinesStat").textContent = toBengaliDigits(lines);
-      document.getElementById("mainAudioStat").textContent = formatAudioDuration(words);
+      document.getElementById("edWords").textContent = toBn(words);
+      document.getElementById("edChars").textContent = toBn(chars);
+      document.getElementById("edLines").textContent = toBn(lines);
+      document.getElementById("edAudio").textContent = formatAudioTime(words);
     }
 
-    function updateOutputCounters(blockCount, text) {
+    function applyEditorColor(color) {
+      const wrap = document.getElementById("editorBodyWrap");
+      wrap.style.background = color ? `${color}15` : "transparent";
+    }
+
+    function openEditor(noteId) {
+      const note = state.notes.find((n) => n.id === noteId);
+      if (!note) return;
+
+      state.activeNoteId = note.id;
+      state.readMode = false;
+      editorTextarea.readOnly = false;
+      editorTitleInput.readOnly = false;
+
+      editorTitleInput.value = note.title || "";
+      editorTextarea.value = note.content || "";
+      applyEditorColor(note.color || "");
+
+      initialSnapshot = note.content || "";
+      undoStack = [initialSnapshot];
+      redoStack = [];
+      undoEditorBtn.disabled = true;
+
+      updateEditorCounters();
+      homeView.style.display = "none";
+      editorView.classList.add("open");
+      window.scrollTo(0, 0);
+    }
+
+    function saveCurrentEditorNote(silent = true) {
+      if (!state.activeNoteId) return;
+      const note = state.notes.find((n) => n.id === state.activeNoteId);
+      if (!note) return;
+
+      note.title = editorTitleInput.value.trim() || "নামহীন নোট.txt";
+      note.content = editorTextarea.value;
+      note.updatedAt = Date.now();
+      saveState();
+      if (!silent) showToast("নোট সেভ হয়েছে");
+    }
+
+    function closeEditor() {
+      saveCurrentEditorNote(true);
+      editorView.classList.remove("open");
+      homeView.style.display = "block";
+      renderHome();
+    }
+
+    let editDebounce = null;
+    editorTextarea.addEventListener("input", () => {
+      updateEditorCounters();
+      clearTimeout(editDebounce);
+      editDebounce = setTimeout(() => {
+        const val = editorTextarea.value;
+        if (undoStack[undoStack.length - 1] !== val) {
+          undoStack.push(val);
+          if (undoStack.length > 40) undoStack.shift();
+          redoStack = [];
+          undoEditorBtn.disabled = undoStack.length <= 1;
+        }
+        saveCurrentEditorNote(true);
+      }, 350);
+    });
+
+    editorTitleInput.addEventListener("input", () => {
+      clearTimeout(editDebounce);
+      editDebounce = setTimeout(() => saveCurrentEditorNote(true), 350);
+    });
+
+    document.getElementById("backToHomeBtn").addEventListener("click", closeEditor);
+    document.getElementById("saveEditorBtn").addEventListener("click", () => saveCurrentEditorNote(false));
+
+    undoEditorBtn.addEventListener("click", () => {
+      if (undoStack.length <= 1) return;
+      const current = undoStack.pop();
+      redoStack.push(current);
+      const prev = undoStack[undoStack.length - 1];
+      editorTextarea.value = prev;
+      undoEditorBtn.disabled = undoStack.length <= 1;
+      updateEditorCounters();
+      saveCurrentEditorNote(true);
+    });
+
+    // =========================================================================
+    // CHARACTER CUTTER SHEET INSIDE EDITOR
+    // =========================================================================
+
+    const cutterModal = document.getElementById("cutterModal");
+    const cutterCharInput = document.getElementById("cutterCharInput");
+    const cutterOutputBox = document.getElementById("cutterOutputBox");
+    const cutterDetectedChips = document.getElementById("cutterDetectedChips");
+    const cutterBatchList = document.getElementById("cutterBatchList");
+
+    function updateCutStats(blocks, text) {
       const words = countWords(text);
       const lines = text ? text.split(/\r?\n/).length : 0;
-
-      document.getElementById("outBlocksStat").textContent = toBengaliDigits(blockCount);
-      document.getElementById("outWordsStat").textContent = toBengaliDigits(words);
-      document.getElementById("outLinesStat").textContent = toBengaliDigits(lines);
-      document.getElementById("outAudioStat").textContent = formatAudioDuration(words);
+      document.getElementById("cutStatsStrip").innerHTML = `
+        <span>ব্লক: <strong>${toBn(blocks)}</strong></span>
+        <span>শব্দ: <strong>${toBn(words)}</strong></span>
+        <span>লাইন: <strong>${toBn(lines)}</strong></span>
+        <span>অডিও সময়: <strong style="color:#34d399;">${formatAudioTime(words)}</strong></span>
+      `;
     }
 
-    function getCutterOptions() {
-      return {
-        keepPrefix: document.getElementById("keepPrefix").checked,
-        includeMultiline: document.getElementById("includeMultiline").checked,
-        includeUnmarkedNarrator: document.getElementById("includeUnmarkedNarrator").checked,
-        removeFromOriginal: document.getElementById("removeFromOriginal").checked
+    function openCutterModal() {
+      saveCurrentEditorNote(true);
+      const speakers = detectAllSpeakers(editorTextarea.value || "");
+      cutterDetectedChips.innerHTML = "";
+      cutterBatchList.innerHTML = "";
+
+      if (speakers.length === 0) {
+        cutterDetectedChips.innerHTML = `<span style="font-size:0.82rem; color:var(--muted);">কোনো ক্যারেক্টার ট্যাগ স্বয়ংক্রিয়ভাবে পাওয়া যায়নি — নিচে নাম লিখে কাট করুন।</span>`;
+      } else {
+        speakers.forEach(([name, count]) => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "char-chip";
+          chip.textContent = `${name} (${toBn(count)})`;
+          chip.onclick = () => {
+            cutterCharInput.value = name;
+            executeSingleCut();
+          };
+          cutterDetectedChips.appendChild(chip);
+        });
+      }
+
+      cutterModal.classList.add("open");
+    }
+
+    function executeSingleCut() {
+      const opts = {
+        keepPrefix: document.getElementById("optKeepPrefix").checked,
+        includeMultiline: document.getElementById("optMultiline").checked,
+        includeUnmarkedNarrator: document.getElementById("optNarratorUnmarked").checked,
+        removeFromOriginal: document.getElementById("optRemoveOriginal").checked
       };
+
+      const res = cutCharacterFromText(editorTextarea.value, cutterCharInput.value, opts);
+      if (res.error) {
+        showToast(res.error);
+        return;
+      }
+
+      cutterBatchList.innerHTML = "";
+      cutterOutputBox.value = res.extractedText;
+      updateCutStats(res.blockCount, res.extractedText);
+
+      if (opts.removeFromOriginal && res.blockCount > 0) {
+        editorTextarea.value = res.remainingText;
+        updateEditorCounters();
+        saveCurrentEditorNote(true);
+      }
+
+      showToast(
+        res.blockCount > 0
+          ? `"${cutterCharInput.value.trim()}" এর ${toBn(res.blockCount)}টি অংশ কাট হয়েছে`
+          : `"${cutterCharInput.value.trim()}" এর কোনো অংশ পাওয়া যায়নি`
+      );
     }
 
-    function triggerTextDownload(filename, content) {
+    document.getElementById("openCutterBtn").addEventListener("click", openCutterModal);
+    document.getElementById("bottomCutBtn").addEventListener("click", openCutterModal);
+    document.getElementById("closeCutterBtn").addEventListener("click", () => cutterModal.classList.remove("open"));
+    document.getElementById("runSingleCutBtn").addEventListener("click", executeSingleCut);
+
+    document.getElementById("runBatchCutBtn").addEventListener("click", () => {
+      const speakers = detectAllSpeakers(editorTextarea.value || "");
+      cutterBatchList.innerHTML = "";
+      if (speakers.length === 0) {
+        showToast("ব্যাচ স্প্লিট করার মতো ক্যারেক্টার পাওয়া যায়নি।");
+        return;
+      }
+
+      const opts = {
+        keepPrefix: document.getElementById("optKeepPrefix").checked,
+        includeMultiline: document.getElementById("optMultiline").checked,
+        includeUnmarkedNarrator: document.getElementById("optNarratorUnmarked").checked,
+        removeFromOriginal: false
+      };
+
+      speakers.forEach(([name]) => {
+        const res = cutCharacterFromText(editorTextarea.value, name, opts);
+        const w = countWords(res.extractedText);
+        const item = document.createElement("div");
+        item.className = "batch-item";
+        item.innerHTML = `
+          <div class="batch-item-title">
+            <span>${escapeHtml(name)}</span>
+            <span style="color:#34d399; font-size:0.8rem;">${toBn(res.blockCount)} ব্লক • ~${formatAudioTime(w)}</span>
+          </div>
+          <div class="batch-item-preview">${escapeHtml(res.extractedText)}</div>
+          <div class="btn-row">
+            <button type="button" class="secondary-btn b-view" style="padding:5px 9px; font-size:0.78rem;">দেখুন</button>
+            <button type="button" class="secondary-btn b-save" style="padding:5px 9px; font-size:0.78rem;">নোটে সেভ</button>
+            <button type="button" class="secondary-btn b-dl" style="padding:5px 9px; font-size:0.78rem;">.txt</button>
+          </div>
+        `;
+
+        item.querySelector(".b-view").onclick = () => {
+          cutterCharInput.value = name;
+          cutterOutputBox.value = res.extractedText;
+          updateCutStats(res.blockCount, res.extractedText);
+        };
+
+        item.querySelector(".b-save").onclick = () => {
+          const base = (editorTitleInput.value || "স্ক্রিপ্ট").replace(/\.txt$/i, "");
+          state.notes.unshift({
+            id: "note_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            title: `${base} — ${name}.txt`,
+            content: res.extractedText,
+            category: "কাটা ডায়ালগ",
+            color: "#10b981",
+            trashed: false,
+            updatedAt: Date.now()
+          });
+          saveState();
+          showToast(`"${name}" নতুন নোট হিসেবে সেভ হয়েছে`);
+        };
+
+        item.querySelector(".b-dl").onclick = () => {
+          const safe = name.replace(/[\\/:*?"<>|]/g, "_");
+          downloadTextFile(`${safe}_cut.txt`, res.extractedText);
+        };
+
+        cutterBatchList.appendChild(item);
+      });
+
+      showToast(`মোট ${toBn(speakers.length)}টি চরিত্র আলাদা করা হয়েছে`);
+    });
+
+    document.getElementById("saveCutNewNoteBtn").addEventListener("click", () => {
+      if (!cutterOutputBox.value.trim()) {
+        showToast("সেভ করার মতো কোনো কাটা অংশ নেই।");
+        return;
+      }
+      const charName = cutterCharInput.value.trim() || "ক্যারেক্টার";
+      const base = (editorTitleInput.value || "স্ক্রিপ্ট").replace(/\.txt$/i, "");
+      state.notes.unshift({
+        id: "note_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        title: `${base} — ${charName}.txt`,
+        content: cutterOutputBox.value,
+        category: "কাটা ডায়ালগ",
+        color: "#10b981",
+        trashed: false,
+        updatedAt: Date.now()
+      });
+      saveState();
+      showToast(`"${charName}" নতুন নোট হিসেবে সেভ হয়েছে`);
+    });
+
+    document.getElementById("copyCutBtn").addEventListener("click", async () => {
+      if (!cutterOutputBox.value) return;
+      try {
+        await navigator.clipboard.writeText(cutterOutputBox.value);
+        showToast("কাটা ডায়ালগ কপি হয়েছে");
+      } catch {
+        cutterOutputBox.select();
+        document.execCommand("copy");
+        showToast("কপি হয়েছে");
+      }
+    });
+
+    document.getElementById("downloadCutTxtBtn").addEventListener("click", () => {
+      if (!cutterOutputBox.value) return;
+      const safe = (cutterCharInput.value.trim() || "character").replace(/[\\/:*?"<>|]/g, "_");
+      downloadTextFile(`${safe}_cut.txt`, cutterOutputBox.value);
+      showToast(`${safe}_cut.txt ডাউনলোড হয়েছে`);
+    });
+
+    // =========================================================================
+    // MENUS, DRAWER, MODALS & FILE OPERATIONS
+    // =========================================================================
+
+    function downloadTextFile(filename, content) {
       const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -1097,266 +1869,496 @@
       URL.revokeObjectURL(url);
     }
 
-    document.getElementById("cutBtn").addEventListener("click", () => {
-      const options = getCutterOptions();
-      const result = cutCharacterFromText(storyInput.value, charInput.value, options);
+    const homeDropdown = document.getElementById("homeDropdown");
+    const editorDropdown = document.getElementById("editorDropdown");
 
-      if (result.error) {
-        statusMsg.textContent = result.error;
-        return;
-      }
-
-      batchResultsContainer.innerHTML = "";
-      outputArea.value = result.extractedText;
-      updateOutputCounters(result.blockCount, result.extractedText);
-
-      if (options.removeFromOriginal) {
-        storyInput.value = result.remainingText;
-        updateMainCounters();
-        syncActiveNoteFromEditor();
-      }
-
-      statusMsg.textContent =
-        result.blockCount > 0
-          ? `"${charInput.value.trim()}" এর ${toBengaliDigits(result.blockCount)}টি অংশ আলাদা করা হয়েছে।`
-          : `"${charInput.value.trim()}" নামের কোনো অংশ পাওয়া যায়নি।`;
-    });
-
-    document.getElementById("batchSplitBtn").addEventListener("click", () => {
-      const speakers = detectAllSpeakers(storyInput.value);
-      batchResultsContainer.innerHTML = "";
-
-      if (speakers.length === 0) {
-        statusMsg.textContent = "ব্যাচ স্প্লিট করার মতো কোনো ক্যারেক্টার ট্যাগ পাওয়া যায়নি।";
-        return;
-      }
-
-      const baseOpts = {
-        keepPrefix: document.getElementById("keepPrefix").checked,
-        includeMultiline: document.getElementById("includeMultiline").checked,
-        includeUnmarkedNarrator: document.getElementById("includeUnmarkedNarrator").checked,
-        removeFromOriginal: false
-      };
-
-      speakers.forEach(([speakerName]) => {
-        const res = cutCharacterFromText(storyInput.value, speakerName, baseOpts);
-        const words = countWords(res.extractedText);
-        const duration = formatAudioDuration(words);
-
-        const card = document.createElement("div");
-        card.className = "batch-card";
-        card.innerHTML = `
-          <div class="batch-card-head">
-            <span>${escapeHtml(speakerName)}</span>
-            <span class="badge">${toBengaliDigits(res.blockCount)} ব্লক</span>
-          </div>
-          <div class="batch-card-meta">${toBengaliDigits(words)} শব্দ • ~${duration}</div>
-          <div class="batch-preview">${escapeHtml(res.extractedText || "কোনো ডায়ালগ নেই")}</div>
-          <div class="controls-row" style="margin-top:auto;">
-            <button type="button" class="secondary batch-view-btn">দেখুন</button>
-            <button type="button" class="secondary batch-save-btn">নোটে সেভ</button>
-            <button type="button" class="secondary batch-dl-btn">.txt</button>
-          </div>
-        `;
-
-        card.querySelector(".batch-view-btn").addEventListener("click", () => {
-          charInput.value = speakerName;
-          outputArea.value = res.extractedText;
-          updateOutputCounters(res.blockCount, res.extractedText);
-          statusMsg.textContent = `"${speakerName}" এর অংশ প্রিভিউ বক্সে দেখানো হচ্ছে।`;
-        });
-
-        card.querySelector(".batch-save-btn").addEventListener("click", () => {
-          const baseTitle = (noteTitleInput.value || "স্ক্রিপ্ট").replace(/\.txt$/i, "");
-          createNewNote(`${baseTitle} — ${speakerName}.txt`, res.extractedText);
-          statusMsg.textContent = `"${speakerName}" এর ডায়ালগ নতুন নোট হিসেবে সেভ হয়েছে।`;
-        });
-
-        card.querySelector(".batch-dl-btn").addEventListener("click", () => {
-          const safeName = speakerName.replace(/[\\/:*?"<>|]/g, "_");
-          triggerTextDownload(`${safeName}_cut.txt`, res.extractedText);
-          statusMsg.textContent = `${safeName}_cut.txt ডাউনলোড হয়েছে।`;
-        });
-
-        batchResultsContainer.appendChild(card);
-      });
-
-      statusMsg.textContent = `মোট ${toBengaliDigits(speakers.length)}টি ক্যারেক্টার আলাদা করা হয়েছে।`;
-    });
-
-    document.getElementById("detectCharsBtn").addEventListener("click", () => {
-      const list = detectAllSpeakers(storyInput.value);
-      detectedCharsBox.innerHTML = "";
-
-      if (list.length === 0) {
-        detectedCharsBox.innerHTML = `<span class="status-msg">কোনো ক্যারেক্টার ট্যাগ স্বয়ংক্রিয়ভাবে ধরা পড়েনি।</span>`;
-        return;
-      }
-
-      list.forEach(([name, count]) => {
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = "tag-chip";
-        chip.textContent = `${name} (${toBengaliDigits(count)})`;
-        chip.addEventListener("click", () => {
-          charInput.value = name;
-          document.getElementById("cutBtn").click();
-        });
-        detectedCharsBox.appendChild(chip);
-      });
-    });
-
-    document.getElementById("saveCutAsNoteBtn").addEventListener("click", () => {
-      if (!outputArea.value.trim()) {
-        statusMsg.textContent = "নতুন নোট হিসেবে সেভ করার মতো কোনো কাটা অংশ নেই।";
-        return;
-      }
-      const charName = charInput.value.trim() || "ক্যারেক্টার";
-      const baseTitle = (noteTitleInput.value || "স্ক্রিপ্ট").replace(/\.txt$/i, "");
-      createNewNote(`${baseTitle} — ${charName}.txt`, outputArea.value);
-      statusMsg.textContent = `"${charName}" এর কাটা অংশ নতুন স্ক্রিপ্ট হিসেবে সেভ হয়েছে।`;
-    });
-
-    document.getElementById("clearStoryBtn").addEventListener("click", () => {
-      storyInput.value = "";
-      outputArea.value = "";
-      batchResultsContainer.innerHTML = "";
-      detectedCharsBox.innerHTML = "";
-      updateMainCounters();
-      updateOutputCounters(0, "");
-      syncActiveNoteFromEditor();
-      statusMsg.textContent = "স্ক্রিপ্ট ক্লিয়ার করা হয়েছে।";
-    });
-
-    document.getElementById("copyOutBtn").addEventListener("click", async () => {
-      if (!outputArea.value) {
-        statusMsg.textContent = "কপি করার মতো কোনো আউটপুট নেই।";
-        return;
-      }
-      try {
-        await navigator.clipboard.writeText(outputArea.value);
-        statusMsg.textContent = "আউটপুট ক্লিপবোর্ডে কপি হয়েছে।";
-      } catch {
-        outputArea.select();
-        document.execCommand("copy");
-        statusMsg.textContent = "আউটপুট কপি হয়েছে।";
-      }
-    });
-
-    document.getElementById("downloadTxtBtn").addEventListener("click", () => {
-      if (!outputArea.value) {
-        statusMsg.textContent = "ডাউনলোড করার মতো কোনো আউটপুট নেই।";
-        return;
-      }
-      const charName = (charInput.value.trim() || "character").replace(/[\\/:*?"<>|]/g, "_");
-      triggerTextDownload(`${charName}_cut.txt`, outputArea.value);
-      statusMsg.textContent = `${charName}_cut.txt ফাইল ডাউনলোড হয়েছে।`;
-    });
-
-    document.getElementById("downloadNoteTxtBtn").addEventListener("click", () => {
-      const rawTitle = (noteTitleInput.value.trim() || "script").replace(/\.txt$/i, "");
-      const safeName = rawTitle.replace(/[\\/:*?"<>|]/g, "_");
-      triggerTextDownload(`${safeName}.txt`, storyInput.value || "");
-      statusMsg.textContent = `${safeName}.txt ফাইল ডাউনলোড হয়েছে।`;
-    });
-
-    // Note Controls & File Import/Backup
-    let autoSaveTimer = null;
-    function scheduleAutoSave() {
-      saveStatusBadge.textContent = "সেভ হচ্ছে...";
-      updateMainCounters();
-      clearTimeout(autoSaveTimer);
-      autoSaveTimer = setTimeout(() => {
-        syncActiveNoteFromEditor();
-      }, 300);
+    function closeAllDropdowns() {
+      homeDropdown.classList.remove("open");
+      editorDropdown.classList.remove("open");
     }
 
-    storyInput.addEventListener("input", scheduleAutoSave);
-    noteTitleInput.addEventListener("input", scheduleAutoSave);
-    noteSearchInput.addEventListener("input", renderNotesList);
-    noteSortSelect.addEventListener("change", renderNotesList);
-
-    document.getElementById("saveNoteBtn").addEventListener("click", () => {
-      syncActiveNoteFromEditor();
-      statusMsg.textContent = "স্ক্রিপ্ট লোকাল স্টোরেজে সেভ হয়েছে।";
+    document.getElementById("homeMenuBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const wasOpen = homeDropdown.classList.contains("open");
+      closeAllDropdowns();
+      if (!wasOpen) homeDropdown.classList.add("open");
     });
 
-    document.getElementById("newNoteBtn").addEventListener("click", () => {
-      createNewNote();
-      statusMsg.textContent = "নতুন স্ক্রিপ্ট তৈরি হয়েছে।";
+    document.getElementById("editorMenuBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const wasOpen = editorDropdown.classList.contains("open");
+      closeAllDropdowns();
+      if (!wasOpen) editorDropdown.classList.add("open");
     });
 
-    document.getElementById("deleteNoteBtn").addEventListener("click", deleteCurrentNote);
+    document.addEventListener("click", closeAllDropdowns);
 
-    const txtFileInput = document.getElementById("txtFileInput");
-    document.getElementById("importTxtBtn").addEventListener("click", () => txtFileInput.click());
-    txtFileInput.addEventListener("change", async (e) => {
+    // Drawer
+    const leftDrawer = document.getElementById("leftDrawer");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+
+    function openDrawer() {
+      leftDrawer.classList.add("open");
+      drawerBackdrop.classList.add("open");
+    }
+
+    function closeDrawer() {
+      leftDrawer.classList.remove("open");
+      drawerBackdrop.classList.remove("open");
+    }
+
+    document.getElementById("openDrawerBtn").addEventListener("click", openDrawer);
+    drawerBackdrop.addEventListener("click", closeDrawer);
+
+    document.querySelectorAll(".drawer-item[data-view]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.filterMode = btn.getAttribute("data-view");
+        state.selectMode = false;
+        state.selectedIds.clear();
+        closeDrawer();
+        renderHome();
+      });
+    });
+
+    // FAB (+ new note / ✓ exit select)
+    fabBtn.addEventListener("click", () => {
+      if (state.selectMode) {
+        state.selectMode = false;
+        state.selectedIds.clear();
+        renderHome();
+        return;
+      }
+
+      const newNote = {
+        id: "note_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+        title: "",
+        content: "",
+        category: state.filterMode !== "all" && state.filterMode !== "trash" ? state.filterMode : "",
+        color: "",
+        trashed: false,
+        updatedAt: Date.now()
+      };
+      state.notes.unshift(newNote);
+      saveState();
+      openEditor(newNote.id);
+    });
+
+    // Search
+    const homeSearchWrap = document.getElementById("homeSearchWrap");
+    document.getElementById("toggleSearchBtn").addEventListener("click", () => {
+      homeSearchWrap.classList.toggle("open");
+      if (homeSearchWrap.classList.contains("open")) {
+        homeSearchInput.focus();
+      } else {
+        homeSearchInput.value = "";
+        renderHome();
+      }
+    });
+    homeSearchInput.addEventListener("input", renderHome);
+    document.getElementById("clearSearchBtn").addEventListener("click", () => {
+      homeSearchInput.value = "";
+      renderHome();
+    });
+
+    // Home Menu Actions
+    document.getElementById("menuSelectAll").addEventListener("click", () => {
+      state.selectMode = true;
+      state.notes.filter((n) => !n.trashed).forEach((n) => state.selectedIds.add(n.id));
+      renderHome();
+    });
+
+    document.getElementById("exitSelectBtn").addEventListener("click", () => {
+      state.selectMode = false;
+      state.selectedIds.clear();
+      renderHome();
+    });
+
+    document.getElementById("bulkTrashBtn").addEventListener("click", () => {
+      state.notes.forEach((n) => {
+        if (state.selectedIds.has(n.id)) n.trashed = true;
+      });
+      state.selectMode = false;
+      state.selectedIds.clear();
+      saveState();
+      renderHome();
+      showToast("সিলেক্ট করা নোট রিসাইকেল বিনে পাঠানো হয়েছে");
+    });
+
+    document.getElementById("bulkExportBtn").addEventListener("click", () => {
+      const selected = state.notes.filter((n) => state.selectedIds.has(n.id));
+      if (!selected.length) return;
+      const combined = selected.map((n) => `=== ${n.title} ===\n\n${n.content}`).join("\n\n\n");
+      downloadTextFile("selected_scripts.txt", combined);
+      showToast(`${toBn(selected.length)}টি নোট এক্সপোর্ট হয়েছে`);
+    });
+
+    const importTxtFileInput = document.getElementById("importTxtFileInput");
+    document.getElementById("menuImportTxt").addEventListener("click", () => importTxtFileInput.click());
+    importTxtFileInput.addEventListener("change", async (e) => {
       const files = Array.from(e.target.files || []);
-      for (const file of files) {
-        const text = await file.text();
-        createNewNote(file.name, text);
+      for (const f of files) {
+        const text = await f.text();
+        state.notes.unshift({
+          id: "note_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          title: f.name,
+          content: text,
+          category: "",
+          color: "",
+          trashed: false,
+          updatedAt: Date.now()
+        });
       }
-      if (files.length > 0) {
-        statusMsg.textContent = `${toBengaliDigits(files.length)}টি .txt ফাইল ইম্পোর্ট করা হয়েছে।`;
+      if (files.length) {
+        saveState();
+        renderHome();
+        showToast(`${toBn(files.length)}টি .txt ফাইল ইম্পোর্ট হয়েছে`);
       }
-      txtFileInput.value = "";
+      importTxtFileInput.value = "";
     });
 
-    document.getElementById("exportBackupBtn").addEventListener("click", () => {
-      const payload = JSON.stringify({ exportedAt: Date.now(), notes }, null, 2);
-      triggerTextDownload("badsha_diary_backup.json", payload);
-      statusMsg.textContent = "ব্যাকআপ ফাইল ডাউনলোড হয়েছে।";
+    document.getElementById("menuExportAllTxt").addEventListener("click", () => {
+      const activeNotes = state.notes.filter((n) => !n.trashed);
+      if (!activeNotes.length) return;
+      const combined = activeNotes.map((n) => `=== ${n.title} ===\n\n${n.content}`).join("\n\n\n");
+      downloadTextFile("badsha_diary_all_notes.txt", combined);
+      showToast("সব নোট এক্সপোর্ট হয়েছে");
     });
 
-    const jsonFileInput = document.getElementById("jsonFileInput");
-    document.getElementById("importBackupBtn").addEventListener("click", () => jsonFileInput.click());
-    jsonFileInput.addEventListener("change", async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
+    // Editor 3-dot Menu Actions
+    document.getElementById("edMenuRedo").addEventListener("click", () => {
+      if (!redoStack.length) return;
+      const next = redoStack.pop();
+      undoStack.push(next);
+      editorTextarea.value = next;
+      undoEditorBtn.disabled = undoStack.length <= 1;
+      updateEditorCounters();
+      saveCurrentEditorNote(true);
+    });
+
+    document.getElementById("edMenuUndoAll").addEventListener("click", () => {
+      editorTextarea.value = initialSnapshot;
+      undoStack = [initialSnapshot];
+      redoStack = [];
+      undoEditorBtn.disabled = true;
+      updateEditorCounters();
+      saveCurrentEditorNote(true);
+      showToast("মূল অবস্থায় ফিরিয়ে আনা হয়েছে");
+    });
+
+    document.getElementById("edMenuCut").addEventListener("click", openCutterModal);
+
+    document.getElementById("edMenuCopy").addEventListener("click", async () => {
       try {
-        const parsed = JSON.parse(await file.text());
-        const importedNotes = Array.isArray(parsed) ? parsed : parsed.notes;
-        if (!Array.isArray(importedNotes)) {
-          statusMsg.textContent = "সঠিক ব্যাকআপ JSON ফাইল নয়।";
+        await navigator.clipboard.writeText(editorTextarea.value);
+        showToast("পুরো স্ক্রিপ্ট কপি হয়েছে");
+      } catch {
+        editorTextarea.select();
+        document.execCommand("copy");
+        showToast("কপি হয়েছে");
+      }
+    });
+
+    const editorFindBar = document.getElementById("editorFindBar");
+    const inNoteFindInput = document.getElementById("inNoteFindInput");
+    document.getElementById("edMenuFind").addEventListener("click", () => {
+      editorFindBar.classList.add("open");
+      inNoteFindInput.focus();
+    });
+    document.getElementById("closeFindBarBtn").addEventListener("click", () => {
+      editorFindBar.classList.remove("open");
+    });
+    inNoteFindInput.addEventListener("input", () => {
+      const q = inNoteFindInput.value.trim();
+      if (!q) {
+        document.getElementById("inNoteFindCount").textContent = "০টি";
+        return;
+      }
+      const matches = (editorTextarea.value || "").split(q).length - 1;
+      document.getElementById("inNoteFindCount").textContent = `${toBn(matches)}টি`;
+    });
+
+    document.getElementById("edMenuExportTxt").addEventListener("click", () => {
+      const name = (editorTitleInput.value.trim() || "script").replace(/\.txt$/i, "").replace(/[\\/:*?"<>|]/g, "_");
+      downloadTextFile(`${name}.txt`, editorTextarea.value || "");
+      showToast(`${name}.txt এক্সপোর্ট হয়েছে`);
+    });
+
+    document.getElementById("edMenuReadMode").addEventListener("click", () => {
+      state.readMode = !state.readMode;
+      editorTextarea.readOnly = state.readMode;
+      editorTitleInput.readOnly = state.readMode;
+      showToast(state.readMode ? "রিড মোড চালু হয়েছে" : "এডিট মোড চালু হয়েছে");
+    });
+
+    document.getElementById("edMenuDelete").addEventListener("click", () => {
+      const note = state.notes.find((n) => n.id === state.activeNoteId);
+      if (note) {
+        note.trashed = true;
+        saveState();
+      }
+      editorView.classList.remove("open");
+      homeView.style.display = "block";
+      renderHome();
+      showToast("নোট রিসাইকেল বিনে পাঠানো হয়েছে");
+    });
+
+    // Generic Modal Helpers
+    const genericModal = document.getElementById("genericModal");
+    const genericDialogContent = document.getElementById("genericDialogContent");
+
+    function openGenericDialog(html) {
+      genericDialogContent.innerHTML = html;
+      genericModal.classList.add("open");
+    }
+
+    genericModal.addEventListener("click", (e) => {
+      if (e.target === genericModal) genericModal.classList.remove("open");
+    });
+
+    // Sort Dialog
+    document.getElementById("openSortBtn").addEventListener("click", () => {
+      openGenericDialog(`
+        <h3>নোট সাজান (Sort by)</h3>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button type="button" class="secondary-btn" onclick="setSort('updated_desc')">সাম্প্রতিক এডিট আগে</button>
+          <button type="button" class="secondary-btn" onclick="setSort('updated_asc')">পুরনো এডিট আগে</button>
+          <button type="button" class="secondary-btn" onclick="setSort('title_asc')">নাম অনুযায়ী (ক-ঁ)</button>
+          <button type="button" class="secondary-btn" onclick="setSort('words_desc')">বেশি শব্দ সংখ্যা আগে</button>
+        </div>
+      `);
+    });
+
+    window.setSort = function (mode) {
+      state.sortBy = mode;
+      saveState();
+      genericModal.classList.remove("open");
+      renderHome();
+    };
+
+    // Categorize Note Dialog
+    document.getElementById("edMenuCategorize").addEventListener("click", () => {
+      const note = state.notes.find((n) => n.id === state.activeNoteId);
+      if (!note) return;
+      const btns = state.categories
+        .map(
+          (c) =>
+            `<button type="button" class="secondary-btn" onclick="assignNoteCat('${escapeHtml(c)}')">${escapeHtml(c)} ${note.category === c ? "✓" : ""}</button>`
+        )
+        .join("");
+      openGenericDialog(`
+        <h3>ক্যাটাগরি নির্বাচন করুন</h3>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button type="button" class="secondary-btn" onclick="assignNoteCat('')">কোনো ক্যাটাগরি নয়</button>
+          ${btns}
+        </div>
+      `);
+    });
+
+    window.assignNoteCat = function (cat) {
+      const note = state.notes.find((n) => n.id === state.activeNoteId);
+      if (note) {
+        note.category = cat;
+        saveState();
+      }
+      genericModal.classList.remove("open");
+      showToast(cat ? `ক্যাটাগরি: ${cat}` : "ক্যাটাগরি সরানো হয়েছে");
+    };
+
+    // Colorize Dialog
+    document.getElementById("edMenuColorize").addEventListener("click", () => {
+      const colors = [
+        { name: "ডিফল্ট ডার্ক", val: "" },
+        { name: "সবুজ (Emerald)", val: "#10b981" },
+        { name: "নীল (Blue)", val: "#3b82f6" },
+        { name: "সোনালি (Amber)", val: "#f59e0b" },
+        { name: "বেগুনি (Purple)", val: "#a855f7" },
+        { name: "লাল (Rose)", val: "#f43f5e" }
+      ];
+      openGenericDialog(`
+        <h3>নোটের রঙ নির্বাচন করুন</h3>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          ${colors
+            .map(
+              (c) =>
+                `<button type="button" class="secondary-btn" onclick="setNoteColor('${c.val}')">${c.name}</button>`
+            )
+            .join("")}
+        </div>
+      `);
+    });
+
+    window.setNoteColor = function (val) {
+      const note = state.notes.find((n) => n.id === state.activeNoteId);
+      if (note) {
+        note.color = val;
+        saveState();
+        applyEditorColor(val);
+      }
+      genericModal.classList.remove("open");
+    };
+
+    // Note Info Dialog
+    document.getElementById("edMenuInfo").addEventListener("click", () => {
+      const note = state.notes.find((n) => n.id === state.activeNoteId);
+      const text = editorTextarea.value || "";
+      const words = countWords(text);
+      const speakers = detectAllSpeakers(text);
+      openGenericDialog(`
+        <h3>স্ক্রিপ্টের বিস্তারিত তথ্য</h3>
+        <div style="font-size:0.9rem; color:var(--muted); display:flex; flex-direction:column; gap:6px;">
+          <div>মোট শব্দ: <strong style="color:var(--text);">${toBn(words)}</strong></div>
+          <div>মোট অক্ষর: <strong style="color:var(--text);">${toBn(text.length)}</strong></div>
+          <div>মোট লাইন: <strong style="color:var(--text);">${toBn(text ? text.split(/\r?\n/).length : 0)}</strong></div>
+          <div>শনাক্তকৃত চরিত্র: <strong style="color:var(--text);">${toBn(speakers.length)}টি</strong></div>
+          <div>আনুমানিক অডিও সময়: <strong style="color:#34d399;">${formatAudioTime(words)}</strong></div>
+          <div>শেষ এডিট: <strong style="color:var(--text);">${formatLastEdit(note ? note.updatedAt : Date.now())}</strong></div>
+        </div>
+        <button type="button" class="primary-btn" style="margin-top:12px; width:100%;" onclick="document.getElementById('genericModal').classList.remove('open')">ঠিক আছে</button>
+      `);
+    });
+
+    // Add Category Dialog
+    document.getElementById("drawerAddCatBtn").addEventListener("click", () => {
+      closeDrawer();
+      openGenericDialog(`
+        <h3>নতুন ক্যাটাগরি যোগ করুন</h3>
+        <input type="text" id="newCatNameInput" class="sheet-input" placeholder="ক্যাটাগরির নাম লিখুন..." />
+        <div class="btn-row" style="margin-top:10px;">
+          <button type="button" class="primary-btn" onclick="createCategory()">যোগ করুন</button>
+          <button type="button" class="secondary-btn" onclick="document.getElementById('genericModal').classList.remove('open')">বাতিল</button>
+        </div>
+      `);
+    });
+
+    window.createCategory = function () {
+      const val = (document.getElementById("newCatNameInput").value || "").trim();
+      if (val && !state.categories.includes(val)) {
+        state.categories.push(val);
+        saveState();
+        renderHome();
+        showToast(`"${val}" ক্যাটাগরি যোগ হয়েছে`);
+      }
+      genericModal.classList.remove("open");
+    };
+
+    // Trash Note Action Dialog
+    function openTrashNoteDialog(note) {
+      openGenericDialog(`
+        <h3>রিসাইকেল বিনের নোট</h3>
+        <p style="font-size:0.9rem; color:var(--muted); margin-bottom:12px;">"${escapeHtml(note.title || "নামহীন নোট")}" নিয়ে কী করতে চান?</p>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button type="button" class="primary-btn" onclick="restoreTrashNote('${note.id}')">রিস্টোর করুন (ফিরিয়ে আনুন)</button>
+          <button type="button" class="secondary-btn" style="color:#f87171;" onclick="permanentDeleteNote('${note.id}')">স্থায়ীভাবে মুছে ফেলুন</button>
+        </div>
+      `);
+    }
+
+    window.restoreTrashNote = function (id) {
+      const n = state.notes.find((x) => x.id === id);
+      if (n) n.trashed = false;
+      saveState();
+      genericModal.classList.remove("open");
+      renderHome();
+      showToast("নোট ফিরিয়ে আনা হয়েছে");
+    };
+
+    window.permanentDeleteNote = function (id) {
+      state.notes = state.notes.filter((x) => x.id !== id);
+      saveState();
+      genericModal.classList.remove("open");
+      renderHome();
+      showToast("স্থায়ীভাবে ডিলিট হয়েছে");
+    };
+
+    // Settings Dialog
+    document.getElementById("drawerSettingsBtn").addEventListener("click", () => {
+      closeDrawer();
+      openGenericDialog(`
+        <h3>অ্যাপ সেটিংস</h3>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div>
+            <label class="field-label">এডিটর ফন্ট সাইজ (px)</label>
+            <input type="number" id="setFontSize" class="sheet-input" value="${state.settings.fontSize}" min="13" max="28" />
+          </div>
+          <div>
+            <label class="field-label">অডিও পাঠের গতি (শব্দ / মিনিট)</label>
+            <input type="number" id="setWpm" class="sheet-input" value="${state.settings.wpm}" min="70" max="220" />
+          </div>
+          <button type="button" class="primary-btn" onclick="applyAppSettings()">সেভ করুন</button>
+        </div>
+      `);
+    });
+
+    window.applyAppSettings = function () {
+      const fs = Number(document.getElementById("setFontSize").value) || 17;
+      const wpm = Number(document.getElementById("setWpm").value) || 120;
+      state.settings.fontSize = Math.min(28, Math.max(13, fs));
+      state.settings.wpm = Math.min(220, Math.max(70, wpm));
+      document.documentElement.style.setProperty("--editor-font-size", state.settings.fontSize + "px");
+      saveState();
+      genericModal.classList.remove("open");
+      renderHome();
+      showToast("সেটিংস সেভ হয়েছে");
+    };
+
+    // Backup & Restore
+    document.getElementById("drawerBackupBtn").addEventListener("click", () => {
+      closeDrawer();
+      const payload = JSON.stringify(
+        { exportedAt: Date.now(), notes: state.notes, categories: state.categories },
+        null,
+        2
+      );
+      downloadTextFile("badsha_diary_backup.json", payload);
+      showToast("ব্যাকআপ ফাইল ডাউনলোড হয়েছে");
+    });
+
+    const restoreJsonFileInput = document.getElementById("restoreJsonFileInput");
+    document.getElementById("drawerRestoreBtn").addEventListener("click", () => {
+      closeDrawer();
+      restoreJsonFileInput.click();
+    });
+
+    restoreJsonFileInput.addEventListener("change", async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      try {
+        const parsed = JSON.parse(await f.text());
+        const list = Array.isArray(parsed) ? parsed : parsed.notes;
+        if (!Array.isArray(list)) {
+          showToast("সঠিক ব্যাকআপ ফাইল নয়");
           return;
         }
-        const existingIds = new Set(notes.map((n) => n.id));
+        const ids = new Set(state.notes.map((n) => n.id));
         let added = 0;
-        for (const item of importedNotes) {
+        list.forEach((item) => {
           if (item && typeof item.content === "string") {
-            const safeId =
-              item.id && !existingIds.has(item.id)
-                ? item.id
-                : "note_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
-            notes.unshift({
-              id: safeId,
-              title: item.title || "ইম্পোর্টেড স্ক্রিপ্ট.txt",
+            const id = item.id && !ids.has(item.id) ? item.id : "note_" + Date.now() + Math.random().toString(36).slice(2, 6);
+            state.notes.unshift({
+              id,
+              title: item.title || "ইম্পোর্টেড নোট.txt",
               content: item.content,
+              category: item.category || "",
+              color: item.color || "",
+              trashed: Boolean(item.trashed),
               updatedAt: item.updatedAt || Date.now()
             });
-            existingIds.add(safeId);
+            ids.add(id);
             added++;
           }
-        }
-        persistNotes();
-        renderNotesList();
-        statusMsg.textContent = `${toBengaliDigits(added)}টি স্ক্রিপ্ট রিস্টোর করা হয়েছে।`;
+        });
+        saveState();
+        renderHome();
+        showToast(`${toBn(added)}টি নোট রিস্টোর হয়েছে`);
       } catch {
-        statusMsg.textContent = "ব্যাকআপ ফাইল পড়তে সমস্যা হয়েছে।";
+        showToast("ব্যাকআপ ফাইল পড়তে সমস্যা হয়েছে");
       }
-      jsonFileInput.value = "";
+      restoreJsonFileInput.value = "";
     });
 
-    // Initialize App
-    loadNotesFromStorage();
-    const initialNote = notes.find((n) => n.id === activeNoteId) || notes[0];
-    if (initialNote) {
-      noteTitleInput.value = initialNote.title;
-      storyInput.value = initialNote.content;
-    }
-    updateMainCounters();
-    updateOutputCounters(0, "");
-    renderNotesList();
+    // Boot App
+    loadState();
+    renderHome();
   </script>
 </body>
 </html>
